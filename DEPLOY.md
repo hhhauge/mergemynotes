@@ -1,39 +1,32 @@
 # Publishing
 
 The app is just static files (the `dist/` folder after `npm run build`). It needs no server or database.
-The recommended host is **Cloudflare Pages**: free, https, unlimited traffic, and it reads the
-security headers in `public/_headers`. GitHub Pages works too, but ignores `_headers`.
+It is hosted on **Cloudflare Workers** (static assets only, no server code): free, https, unlimited traffic,
+and it reads the security headers in `public/_headers`. The settings live in `wrangler.jsonc`.
 
-## Option A: Cloudflare Pages connected to GitHub (recommended)
+## Option A: Cloudflare connected to GitHub (recommended)
 
-Every push to GitHub builds and publishes the site automatically.
+Every push to `main` builds and publishes the site automatically.
 
-1. **Create a GitHub repository.** Go to github.com → *New repository*, e.g. `mergemynotes`.
-   Choose *Private* if you want to wait before showing the code. Don't add a README or .gitignore there.
-2. **Push the code** (from the project folder):
-   ```bash
-   git remote add origin https://github.com/<username>/mergemynotes.git
-   git push -u origin main
-   ```
-   (If you are on the `feat/merge-core-pwa` branch, merge it into `main` first, or push that branch and pick it in step 4.)
-3. **Create a Cloudflare account** at dash.cloudflare.com (free).
-4. **Connect:** *Workers & Pages → Create → Pages → Connect to Git*. Pick the repository and fill in:
+1. **GitHub repository:** `hhhauge/mergemynotes` (private).
+2. **Create a Cloudflare account** at dash.cloudflare.com (free).
+3. **Connect:** *Compute → Workers & Pages → Create application → From Git repository → Connect GitHub*.
+   When GitHub asks, choose *Only select repositories* → `mergemynotes`. Then pick the repository and fill in:
    | Field | Value |
    |---|---|
-   | Production branch | `main` |
-   | Framework preset | None |
+   | Project name | `mergemynotes` (must match `name` in `wrangler.jsonc`) |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Environment variable | `NODE_VERSION` = `24` |
-5. **Done.** The site gets an address like `mergemynotes.pages.dev` (or `mergemynotes-xyz.pages.dev` if the name is taken).
-   Each branch also gets its own preview address.
+   | Deploy command | `npx wrangler deploy` |
+   | Root directory | `/` (leave as is) |
+   The Node version comes from `.nvmrc` (24).
+4. **Done.** The site gets an address like `mergemynotes.<your-account>.workers.dev`.
 
-## Option B: Publish straight from your Mac (no GitHub)
+## Option B: Publish straight from your Mac
 
 ```bash
-npm run deploy:cloudflare
+npm run deploy
 ```
-The first time, a browser opens so you can sign in to Cloudflare and approve. The `mergemynotes` project is then created automatically.
+The first time, a browser opens so you can sign in to Cloudflare and approve.
 
 ## Try it on a phone
 
@@ -43,8 +36,13 @@ The first time, a browser opens so you can sign in to Cloudflare and approve. Th
 
 ## Once you have bought a domain
 
-Cloudflare Pages → the project → *Custom domains* → *Set up a domain* (e.g. `mergemynotes.app`). If you buy the domain from Cloudflare,
-DNS is set up automatically; otherwise you get a CNAME record to add at your domain registrar.
+The domain `mergemynotes.app` is registered at Domeneshop. To serve the app on the bare domain, its DNS must be run by Cloudflare:
+
+1. Cloudflare → *Add a domain* → `mergemynotes.app` → Free plan. Cloudflare shows two nameservers.
+2. Domeneshop → the domain → *Navnetjenere* → replace the nameservers with Cloudflare's two.
+3. When Cloudflare says the domain is active: the Worker → *Settings → Domains & Routes → Add → Custom domain* → `mergemynotes.app`.
+
+The domain stays registered (and renewed) at Domeneshop.
 
 Pick the domain **before** sharing the app widely. Home Screen installs and the stored “previous merge”
 are tied to the address, and if you move later, everyone has to install again.

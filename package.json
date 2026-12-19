@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "merge": "node --experimental-strip-types scripts/merge-cli.ts",
-    "deploy:cloudflare": "npm run build && npx wrangler pages deploy dist --project-name mergemynotes"
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -23,7 +23,8 @@
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "workbox-precaching": "^7.4.1"
+    "workbox-precaching": "^7.4.1",
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=24"

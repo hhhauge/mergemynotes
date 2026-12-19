@@ -1,0 +1,10 @@
+// Cloudflare Workers: serves the built static site from dist/ (no server code).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mergemynotes",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
