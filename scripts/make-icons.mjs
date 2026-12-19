@@ -1,54 +1,63 @@
-// Generates simple PNG icons (two overlapping pages) without external tools.
+// Generates the app icons from one SVG design: several note pages merging into one,
+// with highlights in different colours. Run with `npm run icons`.
 import { writeFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
+import { Resvg } from "@resvg/resvg-js";
 
-const crcTable = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-const chunk = (type, data) => {
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
-  return Buffer.concat([len, td, c]);
-};
-
-function icon(size, maskable) {
-  const px = Buffer.alloc(size * size * 4);
-  const pad = maskable ? 0 : size * 0.06;
-  const r = size * 0.22;
-  const inRoundRect = (x, y, x0, y0, x1, y1, rad) => {
-    const cx = Math.min(Math.max(x, x0 + rad), x1 - rad), cy = Math.min(Math.max(y, y0 + rad), y1 - rad);
-    return (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad;
-  };
-  const s = size, u = s / 100;
-  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-    let col = [0, 0, 0, 0];
-    const sample = (fn) => { let n = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (fn(x + (i + 0.5) / 4, y + (j + 0.5) / 4)) n++; return n / 16; };
-    const bg = maskable ? 1 : sample((a, b) => inRoundRect(a, b, pad, pad, s - pad, s - pad, r));
-    if (bg > 0) col = [37, 99, 235, 255 * bg];
-    const blend = (c, a) => { col = [0, 1, 2].map((i) => col[i] * (1 - a) + c[i] * a).concat([Math.max(col[3], 255 * a)]); };
-    const p1 = sample((a, b) => inRoundRect(a, b, 26 * u, 22 * u, 60 * u, 70 * u, 6 * u));
-    if (p1) blend([191, 219, 254], p1);
-    const p2 = sample((a, b) => inRoundRect(a, b, 40 * u, 32 * u, 74 * u, 80 * u, 6 * u));
-    if (p2) blend([255, 255, 255], p2);
-    for (const ly of [44, 54, 64]) {
-      const l = sample((a, b) => inRoundRect(a, b, 47 * u, (ly - 2) * u, 67 * u, (ly + 2) * u, 2 * u));
-      if (l) blend([250, 204, 21], l);
-    }
-    px.set(col.map(Math.round), (y * s + x) * 4);
-  }
-  const raw = Buffer.alloc((s * 4 + 1) * s);
-  for (let y = 0; y < s; y++) px.copy(raw, y * (s * 4 + 1) + 1, y * s * 4, (y + 1) * s * 4);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(s, 0); ihdr.writeUInt32BE(s, 4); ihdr[8] = 8; ihdr[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+/**
+ * @param {object} o
+ * @param {boolean} o.fullBleed  background fills the whole square (maskable / Apple icons)
+ * @param {number} o.scale       size of the artwork relative to the 512 canvas
+ */
+function svg({ fullBleed, scale }) {
+  const bg = fullBleed
+    ? `<rect width="512" height="512" fill="url(#bg)"/>`
+    : `<rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/>`;
+  const page = (extra = "") =>
+    `<path d="M156 116h150l58 58v214a20 20 0 0 1-20 20H156a20 20 0 0 1-20-20V136a20 20 0 0 1 20-20z" ${extra}/>`;
+  const line = (y, w) => `<rect x="168" y="${y - 6}" width="${w}" height="12" rx="6" fill="#94a3b8"/>`;
+  const mark = (y, w, c) => `<rect x="160" y="${y - 16}" width="${w + 16}" height="32" rx="8" fill="${c}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1e1b4b" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  ${bg}
+  <g transform="translate(256 262) scale(${scale}) translate(-250 -262)">
+    <g fill="#ffffff">
+      <g transform="rotate(-11 250 262) translate(-46 -4)" opacity="0.32">${page()}</g>
+      <g transform="rotate(11 250 262) translate(46 -4)" opacity="0.5">${page()}</g>
+    </g>
+    <g filter="url(#shadow)">${page('fill="#ffffff"')}</g>
+    <path d="M306 116v38a20 20 0 0 0 20 20h38z" fill="#c7d2fe"/>
+    ${mark(214, 150, "#fde047")}${line(214, 150)}
+    ${line(262, 168)}
+    ${mark(310, 120, "#86efac")}${line(310, 168)}
+    ${mark(358, 96, "#f9a8d4")}${line(358, 132)}
+    <g transform="translate(352 382)" filter="url(#shadow)">
+      <circle r="62" fill="#f97316" stroke="#ffffff" stroke-width="10"/>
+      <path d="M-24 -26 L0 0 L24 -26 M0 0 V30 M-15 15 L0 30 L15 15" fill="none" stroke="#ffffff"
+        stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>`;
 }
 
-writeFileSync("public/icon-192.png", icon(192, false));
-writeFileSync("public/icon-512.png", icon(512, false));
-writeFileSync("public/icon-maskable-512.png", icon(512, true));
-writeFileSync("public/apple-touch-icon.png", icon(180, true));
+function png(svgText, size) {
+  return new Resvg(svgText, { fitTo: { mode: "width", value: size } }).render().asPng();
+}
+
+const normal = svg({ fullBleed: false, scale: 1 });
+const bleed = svg({ fullBleed: true, scale: 0.98 });
+// Maskable icons may be cropped to a circle of 80 % of the width: keep the artwork smaller.
+const maskable = svg({ fullBleed: true, scale: 0.74 });
+
+writeFileSync("public/icon.svg", normal);
+writeFileSync("public/icon-192.png", png(normal, 192));
+writeFileSync("public/icon-512.png", png(normal, 512));
+writeFileSync("public/icon-maskable-512.png", png(maskable, 512));
+writeFileSync("public/apple-touch-icon.png", png(bleed, 180));
 console.log("icons written");

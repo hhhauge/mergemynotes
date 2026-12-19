@@ -67,6 +67,13 @@ section {
 .file-main { flex: 1; min-width: 0; }
 .file-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .file-name { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.file.prioritized { border-color: var(--accent); background: var(--soft); }
+.rank {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 2px;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 0.85rem;
+}
+.prioritized .rank { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.priority-help { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; margin: 12px 0 0; }
 .file-actions { display: flex; gap: 4px; }
 .badge { background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; }
 .drop {
@@ -88,6 +95,7 @@ section {
   background: transparent; border: 1px solid var(--line); color: var(--text);
   border-radius: 8px; width: 36px; height: 36px; font: inherit; cursor: pointer;
 }
+.icon:disabled { opacity: 0.3; cursor: default; }
 .link { background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
 .check { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
 .check input { width: 20px; height: 20px; }

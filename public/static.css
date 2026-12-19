@@ -7,4 +7,3 @@ h1 { font-size: 1.5rem; }
 li { margin-bottom: 8px; }
 hr { margin: 32px 0; border: none; border-top: 1px solid var(--muted); opacity: 0.3; }
 .muted { color: var(--muted); font-size: 0.9rem; }
-.todo { background: #fef08a; color: #713f12; padding: 0 4px; border-radius: 4px; }

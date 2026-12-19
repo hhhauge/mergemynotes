@@ -2,16 +2,23 @@ import { readFileSync } from "node:fs";
 import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import type { Backup } from "../src/core/archive.ts";
 
-const SCHEMA = readFileSync(new URL("./fixtures/schema-v16.sql", import.meta.url), "utf8");
+export type SchemaVersion = 8 | 14 | 16;
+const schemas = new Map<SchemaVersion, string>();
+const schema = (v: SchemaVersion) => {
+  if (!schemas.has(v)) schemas.set(v, readFileSync(new URL(`./fixtures/schema-v${v}.sql`, import.meta.url), "utf8"));
+  return schemas.get(v)!;
+};
 let sql: Promise<SqlJsStatic> | undefined;
 export const getSql = () => (sql ??= initSqlJs());
 
-/** Create an empty v16 database and let `fill` insert test data. */
-export async function makeBackup(name: string, fill: (db: Database) => void): Promise<Backup> {
+/** Create an empty database in the given format (default 16) and let `fill` insert test data. */
+export async function makeBackup(name: string, fill: (db: Database) => void,
+  opts: { schema?: SchemaVersion; modified?: string } = {}): Promise<Backup> {
+  const v = opts.schema ?? 16;
   const SQL = await getSql();
   const db = new SQL.Database();
-  db.exec(SCHEMA);
-  db.exec("DROP TRIGGER TR_Raise_Error_Before_Insert_LastModified");
+  db.exec(schema(v));
+  db.exec("DROP TRIGGER IF EXISTS TR_Raise_Error_Before_Insert_LastModified");
   db.exec("INSERT INTO LastModified VALUES ('2026-01-01T00:00:00Z')");
   fill(db);
   const bytes = db.export();
@@ -20,7 +27,10 @@ export async function makeBackup(name: string, fill: (db: Database) => void): Pr
     fileName: `${name}.jwlibrary`,
     manifest: {
       name: `${name}.jwlibrary`, creationDate: "2026-01-01T00:00:00+0100", version: 1, type: 0,
-      userDataBackup: { lastModifiedDate: "2026-01-01T00:00:00+0100", deviceName: name, databaseName: "userData.db", hash: "x", schemaVersion: 16 },
+      userDataBackup: {
+        lastModifiedDate: opts.modified ?? "2026-01-01T00:00:00+0100", deviceName: name,
+        databaseName: v === 8 ? "user_data.db" : "userData.db", hash: "x", schemaVersion: v,
+      },
     },
     db: bytes,
     files: {},
@@ -39,11 +49,15 @@ export function mark(db: Database, id: number, guid: string, loc: number, verse:
 
 export function note(db: Database, id: number, guid: string, loc: number | null, verse: number | null, content: string,
   opts: { mark?: number; modified?: string; title?: string } = {}) {
-  db.run(
-    "INSERT INTO Note (NoteId, Guid, UserMarkId, LocationId, Title, Content, LastModified, Created, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?,?,?)",
-    [id, guid, opts.mark ?? null, loc, opts.title ?? null, content, opts.modified ?? "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z",
-      verse === null ? 0 : 2, verse],
-  );
+  const hasCreated = db.exec("SELECT 1 FROM pragma_table_info('Note') WHERE name = 'Created'").length > 0;
+  const values = [id, guid, opts.mark ?? null, loc, opts.title ?? null, content, opts.modified ?? "2026-01-01T00:00:00Z"];
+  if (hasCreated) {
+    db.run("INSERT INTO Note (NoteId, Guid, UserMarkId, LocationId, Title, Content, LastModified, Created, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      [...values, "2026-01-01T00:00:00Z", verse === null ? 0 : 2, verse]);
+  } else {
+    db.run("INSERT INTO Note (NoteId, Guid, UserMarkId, LocationId, Title, Content, LastModified, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?,?)",
+      [...values, verse === null ? 0 : 2, verse]);
+  }
 }
 
 export async function open(b: Backup): Promise<Database> {

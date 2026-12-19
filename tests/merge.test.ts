@@ -211,3 +211,46 @@ describe("notes within one device", () => {
     expect(report.duplicateNotes).toBe(1);
   });
 });
+
+describe("older backup formats", () => {
+  it("upgrades format 8 and 14 data into a format 16 result", async () => {
+    const v16 = await makeBackup("New", (db) => { chapter(db, 1, 5); mark(db, 1, "M", 1, 3, 0, 4, 1); });
+    const v14 = await makeBackup("Mid", (db) => { chapter(db, 3, 6); note(db, 1, "N14", 3, 2, "from 14"); }, { schema: 14 });
+    const v8 = await makeBackup("Old", (db) => {
+      chapter(db, 2, 5);
+      mark(db, 1, "M8", 2, 9, 0, 2);
+      note(db, 1, "N8", 2, 9, "from 8", { mark: 1, modified: "2021-05-01T10:00:00+02:00" });
+    }, { schema: 8 });
+    const { backup, report } = await merge([v8, v14, v16]);
+    expect(report.schemaVersion).toBe(16);
+    expect(backup.manifest.userDataBackup).toMatchObject({ schemaVersion: 16, databaseName: "userData.db" });
+    expect(report.sources.map((s) => s.schemaVersion)).toEqual([8, 14, 16]);
+    const db = await open(backup);
+    expect(rows(db, "SELECT Guid, Created FROM Note ORDER BY Guid")).toEqual([
+      { Guid: "N14", Created: "2026-01-01T00:00:00Z" },
+      { Guid: "N8", Created: "2021-05-01T10:00:00+02:00" },
+    ]);
+    expect(rows(db, "SELECT count(*) n FROM Location")[0].n).toBe(2);
+    expect(rows(db, "SELECT count(*) n FROM UserMark")[0].n).toBe(2);
+  });
+
+  it("keeps the older format when no newer file is given, and still honours priority", async () => {
+    const a = await makeBackup("A", (db) => { chapter(db, 1, 5); mark(db, 1, "M", 1, 3, 0, 4, 2); }, { schema: 8 });
+    const b = await makeBackup("B", (db) => { chapter(db, 1, 5); mark(db, 1, "M", 1, 3, 0, 4, 5); }, { schema: 14 });
+    const { backup } = await merge([a, b]);
+    expect(backup.manifest.userDataBackup.schemaVersion).toBe(14);
+    expect(rows(await open(backup), "SELECT ColorIndex FROM UserMark")).toEqual([{ ColorIndex: 2 }]);
+
+    const c = await makeBackup("C", (db) => { chapter(db, 1, 5); }, { schema: 8 });
+    const only8 = await merge([a, c]);
+    expect(only8.backup.manifest.userDataBackup).toMatchObject({ schemaVersion: 8, databaseName: "user_data.db" });
+    expect(rows(await open(only8.backup), "SELECT count(*) n FROM UserMark")[0].n).toBe(1);
+  });
+
+  it("warns when one backup is much older than the others", async () => {
+    const fresh = await makeBackup("Fresh", () => {}, { modified: "2026-12-01T00:00:00+0100" });
+    const old = await makeBackup("Old", () => {}, { schema: 8, modified: "2021-09-26T18:40:55+02:00" });
+    const { report } = await merge([fresh, old]);
+    expect(report.warnings).toEqual([{ code: "old-backup", source: "Old.jwlibrary" }]);
+  });
+});

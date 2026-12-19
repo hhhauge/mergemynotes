@@ -11,16 +11,20 @@ The app's own text is shown in English or Norwegian, depending on the device lan
 | What | Rule |
 |---|---|
 | Same highlight/note (same GUID) | Kept once |
-| Overlapping highlights | The first file in the list wins in the overlap; the others are shortened or split. Fully covered ones are removed, and their note is moved to the highlight that covers them |
+| Overlapping highlights | The file with the highest priority (top of the list) is used in the overlap; the others are shortened or split. Fully covered ones are removed, and their note is moved to the highlight that covers them |
 | Different notes in the same place | Both are kept; identical notes from different devices are merged |
 | Same note edited on several devices | The most recently edited version wins |
 | Tags | Merged by name |
 | Bookmarks | Slot clash → moved to a free slot (max 10 per publication) |
-| Input fields | The first file wins, unless its value is empty |
+| Input fields | The priority file is used, unless its value is empty |
 | With the previous merged file (three-way) | What was deleted on a “synced” device is deleted in the result too. Edited on one device and deleted on another → kept. A device that lacks more than 20% of the previous file counts as not synced and deletes nothing |
 
-Only schema version 16 is supported. Other versions are rejected with a message, and no file is produced.
-Playlists are currently taken from the first file only.
+Supported backup formats (schema versions): 8, 14 and 16. Files can be mixed: the result uses the
+newest format among the inputs, and older data is upgraded to it (missing columns are filled in or
+left empty). Other versions are rejected with a message, and no file is produced. A backup more than
+30 days older than the newest one triggers a warning, since it may bring back deleted items.
+Playlists are currently taken from one file only: the one the result is built on (the priority file,
+or the first file with the newest format).
 
 ## Development
 
@@ -37,7 +41,8 @@ npm run merge -- [--base previous.jwlibrary] out.jwlibrary primary.jwlibrary oth
 - `src/core/`: the merge core (TypeScript, sql.js + fflate). Used by the web app, the CLI and later the native apps.
 - `src/ui/`: the web app (PWA). The merge itself runs in a Web Worker. UI strings live in `src/ui/i18n.ts`.
 - `src/sw.ts`: service worker for offline use and Android sharing (Web Share Target).
-- `tests/`: unit tests with synthetic databases (`tests/fixtures/schema-v16.sql` is an empty schema with no user data).
+- `scripts/make-icons.mjs`: renders all app icons from one SVG design (`npm run icons`).
+- `tests/`: unit tests with synthetic databases (`tests/fixtures/schema-v*.sql` are empty schemas with no user data).
 
 Real backups must never be committed (`*.jwlibrary` is in `.gitignore`).
 

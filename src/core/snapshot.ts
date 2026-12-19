@@ -117,7 +117,8 @@ export function loadSnapshot(db: Db): Snapshot {
       guid,
       markGuid: r.UserMarkId === null ? null : markGuidById.get(Number(r.UserMarkId)) ?? null,
       loc: loc(r.LocationId), title: str(r.Title), content: str(r.Content),
-      lastModified: String(r.LastModified), created: String(r.Created),
+      // Older formats (before 14) have no Created column: use the last change instead.
+      lastModified: String(r.LastModified), created: String(r.Created ?? r.LastModified),
       blockType: Number(r.BlockType), blockIdentifier: num(r.BlockIdentifier),
     });
   }

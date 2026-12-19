@@ -7,13 +7,18 @@ import {
 } from "./snapshot.ts";
 import { subtract } from "./ranges.ts";
 
-export const SUPPORTED_SCHEMA_VERSIONS = [16];
+/**
+ * Backup format versions that have been checked against real backups. The core tables are the
+ * same in all of them; newer versions only add columns (Note.Created; Location.Specialty and
+ * Location.Edition in 16), which are filled in or left empty when older data is upgraded.
+ */
+export const SUPPORTED_SCHEMA_VERSIONS = [8, 14, 16];
 
 const REQUIRED_TABLES: Record<string, string[]> = {
-  Location: [...LOCATION_COLUMNS, "LocationId"],
+  Location: ["LocationId", "BookNumber", "ChapterNumber", "DocumentId", "Track", "IssueTagNumber", "KeySymbol", "MepsLanguage", "Type", "Title"],
   UserMark: ["UserMarkId", "ColorIndex", "LocationId", "StyleIndex", "UserMarkGuid", "Version"],
   BlockRange: ["BlockRangeId", "BlockType", "Identifier", "StartToken", "EndToken", "UserMarkId"],
-  Note: ["NoteId", "Guid", "UserMarkId", "LocationId", "Title", "Content", "LastModified", "Created", "BlockType", "BlockIdentifier"],
+  Note: ["NoteId", "Guid", "UserMarkId", "LocationId", "Title", "Content", "LastModified", "BlockType", "BlockIdentifier"],
   Tag: ["TagId", "Type", "Name"],
   TagMap: ["TagMapId", "PlaylistItemId", "LocationId", "NoteId", "TagId", "Position"],
   Bookmark: ["BookmarkId", "LocationId", "PublicationLocationId", "Slot", "Title", "Snippet", "BlockType", "BlockIdentifier"],
@@ -22,14 +27,18 @@ const REQUIRED_TABLES: Record<string, string[]> = {
   PlaylistItem: ["PlaylistItemId"],
 };
 
+/** A backup this much older than the newest one may bring back things deleted since. */
+const OLD_BACKUP_MS = 30 * 24 * 3600 * 1000;
+
 /** Largest share of the previous merged file a device may lack and still count as “synced”. */
 const SYNCED_MAX_MISSING = 0.2;
 
-export type WarningCode = "playlists-not-merged" | "not-synced-with-base" | "bookmarks-dropped";
+export type WarningCode = "playlists-not-merged" | "not-synced-with-base" | "bookmarks-dropped" | "old-backup";
 
 export interface SourceReport {
   fileName: string;
   deviceName: string;
+  schemaVersion: number;
   notes: number;
   marks: number;
   /** null when no previous merged file was given */
@@ -38,6 +47,8 @@ export interface SourceReport {
 
 export interface MergeReport {
   sources: SourceReport[];
+  /** Format version of the result: the newest among the inputs. Older inputs are upgraded to it. */
+  schemaVersion: number;
   result: { notes: number; marks: number; tags: number; bookmarks: number; inputs: number };
   /** What came in from devices other than the first (primary) one. */
   added: { notes: number; marks: number; tags: number; tagLinks: number; bookmarks: number; inputs: number };
@@ -103,8 +114,9 @@ function validate(b: Backup, db: Db) {
 }
 
 /**
- * Merges backups. The first in the list is the primary: it wins where
- * highlights overlap, and its playlists and media files are kept.
+ * Merges backups. The first in the list has the highest priority: it wins where highlights
+ * overlap. The result is built on the backup with the newest format (the first of those if
+ * several), whose playlists and media files are kept.
  */
 export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: MergeOptions = {}): Promise<MergeResult> {
   if (backups.length === 0) throw new MergeError("no-input", "No backups given");
@@ -123,8 +135,10 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
     const base = opts.base ? loadSnapshot(open(opts.base)) : null;
 
     const report: MergeReport = {
+      schemaVersion: Math.max(...backups.map((b) => b.manifest.userDataBackup.schemaVersion)),
       sources: backups.map((b, i) => ({
         fileName: b.fileName, deviceName: b.manifest.userDataBackup.deviceName,
+        schemaVersion: b.manifest.userDataBackup.schemaVersion,
         notes: snaps[i].notes.size, marks: snaps[i].marks.size, synced: null,
       })),
       result: { notes: 0, marks: 0, tags: 0, bookmarks: 0, inputs: 0 },
@@ -134,6 +148,16 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       deleted: { marks: 0, notes: 0, tags: 0, tagLinks: 0, bookmarks: 0, inputs: 0 },
       warnings: [],
     };
+
+    if (!base) {
+      const changed = backups.map((b) => parseTs(b.manifest.userDataBackup.lastModifiedDate));
+      const newest = Math.max(...changed);
+      changed.forEach((t, i) => {
+        if (Number.isFinite(t) && newest - t > OLD_BACKUP_MS) {
+          report.warnings.push({ code: "old-backup", source: backups[i].fileName });
+        }
+      });
+    }
 
     // ---------- 1. Find deletions (needs the previous merged file) ----------
     const del = {
@@ -191,9 +215,13 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       };
     }
 
-    // ---------- 2. Prepare the result: the primary database emptied of user data ----------
-    const out = new Db(new SQL.Database(backups[0].db));
+    // ---------- 2. Prepare the result: the newest-format database emptied of user data ----------
+    const tpl = backups.findIndex((b) => b.manifest.userDataBackup.schemaVersion === report.schemaVersion);
+    const out = new Db(new SQL.Database(backups[tpl].db));
     opened.push(out);
+    const outCols = (table: string) => new Set(out.all<{ name: string }>(`PRAGMA table_info("${table}")`).map((r) => r.name));
+    const locCols = LOCATION_COLUMNS.filter((c) => outCols("Location").has(c));
+    const noteHasCreated = outCols("Note").has("Created");
     out.run("PRAGMA foreign_keys = OFF");
     out.run("BEGIN");
     out.run("DELETE FROM TagMap WHERE PlaylistItemId IS NULL");
@@ -215,8 +243,8 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       if (have !== undefined) return have;
       const row = s.locations.get(key)!;
       const id = out.insert(
-        `INSERT INTO Location (${LOCATION_COLUMNS.join(",")}) VALUES (${LOCATION_COLUMNS.map(() => "?").join(",")})`,
-        LOCATION_COLUMNS.map((c) => row[c] ?? null),
+        `INSERT INTO Location (${locCols.join(",")}) VALUES (${locCols.map(() => "?").join(",")})`,
+        locCols.map((c) => row[c] ?? null),
       );
       locId.set(key, id);
       return id;
@@ -349,10 +377,13 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
           }
         }
         const loc = n.loc === null ? null : ensureLoc(n.loc, s);
-        const id = out.insert(
-          "INSERT INTO Note (Guid, UserMarkId, LocationId, Title, Content, LastModified, Created, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?,?)",
-          [n.guid, um, loc, n.title, n.content, n.lastModified, n.created, n.blockType, n.blockIdentifier],
-        );
+        const id = noteHasCreated
+          ? out.insert(
+            "INSERT INTO Note (Guid, UserMarkId, LocationId, Title, Content, LastModified, Created, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?,?)",
+            [n.guid, um, loc, n.title, n.content, n.lastModified, n.created, n.blockType, n.blockIdentifier])
+          : out.insert(
+            "INSERT INTO Note (Guid, UserMarkId, LocationId, Title, Content, LastModified, BlockType, BlockIdentifier) VALUES (?,?,?,?,?,?,?,?)",
+            [n.guid, um, loc, n.title, n.content, n.lastModified, n.blockType, n.blockIdentifier]);
         noteId.set(n.guid, id);
         noteModel.set(n.guid, n);
         pendingSigs.push([sig, id]);
@@ -429,7 +460,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         }
       }
 
-      if (!primary && s.playlistItems > 0) {
+      if (dev !== tpl && s.playlistItems > 0) {
         report.warnings.push({ code: "playlists-not-merged", source: backups[dev].fileName, count: s.playlistItems });
       }
     });
@@ -456,19 +487,19 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
     const dbBytes = out.raw.export();
     const deviceName = opts.deviceName ?? "Merged";
     const fileName = `UserdataBackup_${formatLocalDate(now)}_${deviceName.replace(/[^\p{L}\p{N}-]+/gu, "-")}.jwlibrary`;
-    const primaryManifest = backups[0].manifest;
+    const tplManifest = backups[tpl].manifest;
     const manifest: Manifest = {
-      ...primaryManifest,
+      ...tplManifest,
       name: fileName,
       creationDate: formatLocalTimestamp(now),
       userDataBackup: {
-        ...primaryManifest.userDataBackup,
+        ...tplManifest.userDataBackup,
         deviceName,
         lastModifiedDate: formatLocalTimestamp(now),
         hash: await sha256Hex(dbBytes),
       },
     };
-    return { backup: { fileName, manifest, db: dbBytes, files: { ...backups[0].files } }, report };
+    return { backup: { fileName, manifest, db: dbBytes, files: { ...backups[tpl].files } }, report };
   } finally {
     for (const db of opened) {
       try { db.close(); db.raw.close(); } catch { /* already closed */ }

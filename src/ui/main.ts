@@ -138,23 +138,28 @@ function reportHtml(r: MergeReport): string {
     <h3>${t.resultTotals}</h3>${totals}
     <h3>${t.fromOthers}</h3>${added}
     <h3>${t.conflicts}</h3>${conflicts}
-    ${deletions}${warnings}`;
+    ${deletions}${warnings}
+    ${r.sources.some((s) => s.schemaVersion < r.schemaVersion) ? `<p class="muted">${t.upgraded(r.schemaVersion)}</p>` : ""}`;
 }
 
 function render() {
+  const newestFormat = Math.max(0, ...state.items.flatMap((it) => (it.info?.supported ? [it.info.schemaVersion] : [])));
   const items = state.items.map((it, i) => {
     const meta = it.error ? `<span class="error">${esc(it.error)}</span>`
       : !it.info ? `<span class="muted">${t.reading}</span>`
       : !it.info.supported ? `<span class="error">${esc(t.unsupported(it.info.schemaVersion))}</span>`
-      : `<span class="muted">${esc(fmtDate(it.info.created))} · ${t.notesN(it.info.notes)} · ${t.marksN(it.info.marks)}</span>`;
-    return `<li class="file">
+      : `<span class="muted">${esc(fmtDate(it.info.created))} · ${t.notesN(it.info.notes)} · ${t.marksN(it.info.marks)}${it.info.schemaVersion < newestFormat ? ` · ${t.olderFormat(it.info.schemaVersion)}` : ""}</span>`;
+    const many = state.items.length > 1;
+    return `<li class="file${many && i === 0 ? " prioritized" : ""}">
+      ${many ? `<span class="rank" title="${t.priorityN(i + 1)}" aria-label="${t.priorityN(i + 1)}">${i + 1}</span>` : ""}
       <div class="file-main">
-        <div class="file-title"><b>${esc(it.info?.deviceName || it.name)}</b>${i === 0 ? `<span class="badge">${t.primary}</span>` : ""}</div>
+        <div class="file-title"><b>${esc(it.info?.deviceName || it.name)}</b>${many && i === 0 ? `<span class="badge">${t.primary}</span>` : ""}</div>
         <div class="file-name">${esc(it.name)}</div>
         ${meta}
       </div>
       <div class="file-actions">
-        ${i > 0 ? `<button class="icon" data-up="${it.key}" title="${t.moveUp}" aria-label="${t.moveUp}">↑</button>` : ""}
+        ${many ? `<button class="icon" data-up="${it.key}" title="${t.moveUp}" aria-label="${t.moveUp}" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="icon" data-down="${it.key}" title="${t.moveDown}" aria-label="${t.moveDown}" ${i === state.items.length - 1 ? "disabled" : ""}>↓</button>` : ""}
         <button class="icon" data-remove="${it.key}" title="${t.remove}" aria-label="${t.remove}">✕</button>
       </div>
     </li>`;
@@ -179,6 +184,7 @@ function render() {
     <section>
       <h2>${t.step1}</h2>
       <p class="muted">${t.step1Help}</p>
+      ${state.items.length > 1 ? `<p class="priority-help">${t.priorityHelp}</p>` : ""}
       <ul class="files">${items}</ul>
       <label class="drop" id="drop">
         <input type="file" id="files" multiple accept=".jwlibrary,application/octet-stream,application/zip" hidden>
@@ -237,12 +243,16 @@ function render() {
     drop.classList.remove("over");
     await addFiles(await Promise.all([...(e.dataTransfer?.files ?? [])].map(readFile)));
   };
-  document.querySelectorAll<HTMLButtonElement>("[data-up]").forEach((b) => (b.onclick = () => {
-    const i = state.items.findIndex((it) => it.key === Number(b.dataset.up));
-    [state.items[i - 1], state.items[i]] = [state.items[i], state.items[i - 1]];
+  const move = (key: number, by: -1 | 1) => {
+    const i = state.items.findIndex((it) => it.key === key);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= state.items.length) return;
+    [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
     state.result = undefined;
     render();
-  }));
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-up]").forEach((b) => (b.onclick = () => move(Number(b.dataset.up), -1)));
+  document.querySelectorAll<HTMLButtonElement>("[data-down]").forEach((b) => (b.onclick = () => move(Number(b.dataset.down), 1)));
   document.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((b) => (b.onclick = () => {
     state.items = state.items.filter((it) => it.key !== Number(b.dataset.remove));
     state.result = undefined;

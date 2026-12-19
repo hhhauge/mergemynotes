@@ -49,6 +49,4 @@ are tied to the address, and if you move later, everyone has to install again.
 
 ## Before a wide launch
 
-- Replace `[contact address to come]` in `public/privacy.html` with a real email address.
-- Settle on the final icon (the current one is a placeholder).
 - Consider open-sourcing it (e.g. MIT licence), so anyone can check that nothing is uploaded.

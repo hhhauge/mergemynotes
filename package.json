@@ -10,13 +10,15 @@
     "preview": "vite preview",
     "test": "vitest run",
     "merge": "node --experimental-strip-types scripts/merge-cli.ts",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",
     "@types/sql.js": "^1.16.1",
     "typescript": "^7.1.2",
