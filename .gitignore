@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.jwlibrary
+!tests/fixtures/*.jwlibrary
+.DS_Store
