@@ -1,171 +1,56 @@
-const nb = {
-  tagline: "Slå sammen notater og understrekinger fra flere enheter til én sikkerhetskopi.",
-  privacy: "Alt skjer på denne enheten. Filene dine lastes aldri opp noe sted.",
-  unofficial: "Uoffisielt verktøy. Ikke laget av eller tilknyttet utgiveren av studieappen.",
-  step1: "1. Velg sikkerhetskopiene",
-  step1Help: "Lag en ny sikkerhetskopi i studieappen på hver enhet (under Innstillinger i appen), lagre filene i Filer eller send dem til denne enheten, og velg dem her.",
-  choose: "Velg filer …",
-  dropHint: "eller slipp .jwlibrary-filer her",
-  primary: "Prioritert",
-  priorityHelp: "Rekkefølgen er prioriteten. Har to enheter understreket det samme stedet ulikt, brukes understrekingen fra enheten øverst. Notater går aldri tapt: alle tas med, og av samme notat brukes den nyeste versjonen. Bruk pilene for å endre rekkefølgen.",
-  priorityN: (n: number) => `Prioritet ${n}`,
-  moveUp: "Flytt opp",
-  moveDown: "Flytt ned",
-  remove: "Fjern",
-  notesN: (n: number) => `${fmt(n)} notater`,
-  marksN: (n: number) => `${fmt(n)} understrekinger`,
-  unsupported: (v: number) => `Formatversjon ${v} støttes ikke ennå.`,
-  olderFormat: (v: number) => `eldre format (${v})`,
-  upgraded: (v: number) => `Eldre sikkerhetskopier ble gjort om til det nyeste formatet (${v}).`,
-  reading: "Leser …",
-  step2: "2. Forrige sammenslåing (valgfritt)",
-  step2Help: "Med filen fra forrige gang blir også det du har slettet på en enhet slettet i resultatet. Uten den tas alt med fra alle filer.",
-  useStored: (d: string) => `Bruk sammenslåingen laget på denne enheten ${d}`,
-  chooseBase: "Velg forrige sammenslåtte fil …",
-  noBase: "Ingen forrige fil valgt",
-  step3: "3. Slå sammen",
-  mergeBtn: "Slå sammen",
-  merging: "Slår sammen …",
-  needTwo: "Velg minst én fil (vanligvis to eller flere).",
-  resultTitle: "Klar!",
-  resultTotals: "I den sammenslåtte filen",
-  fromOthers: "Hentet fra de andre enhetene",
-  conflicts: "Konflikter som ble løst",
-  deletions: "Slettinger tatt med fra forrige gang",
-  notes: "Notater", marks: "Understrekinger", tags: "Etiketter", bookmarks: "Bokmerker", inputs: "Utfylte felt",
-  trimmed: "Understrekinger kortet ned der de overlappet",
-  covered: "Understrekinger helt dekket av en annen (fargen fra den prioriterte enheten brukes)",
-  split: "Understrekinger delt i to",
-  relinked: "Notater flyttet til understrekingen som dekket dem",
-  dupNotes: "Like notater slått sammen",
-  updNotes: "Notater oppdatert til nyeste versjon",
-  updMarks: "Understrekinger med endret farge",
-  moved: "Bokmerker flyttet til ledig plass",
-  none: "Ingen",
-  download: "Last ned fil",
-  share: "Del / åpne i appen",
-  openHint: "På iPhone og iPad: velg «Arkiver i Filer» i delingsmenyen (eller last ned filen). Åpne så studieappen, gå til gjenoppretting av sikkerhetskopi i innstillingene, og velg filen derfra.",
-  next: "Slik gjør du nå",
-  nextSteps: [
-    "Pass på at du har en fersk sikkerhetskopi fra hver enhet. Gjenoppretting erstatter alt som ligger i appen.",
-    "Gjenopprett den sammenslåtte filen i studieappen på én enhet (via gjenoppretting av sikkerhetskopi i appens innstillinger). Sjekk at alt ser riktig ut.",
-    "Gjenopprett den samme filen på alle de andre enhetene, så er de like.",
-    "Neste gang: ta med denne filen som «forrige sammenslåing», så blir også slettinger med.",
-  ],
-  warn: {
-    "not-synced-with-base": (s: string) => `${s} ser ikke ut til å ha fått forrige sammenslåtte fil. Det som mangler der, blir derfor ikke slettet.`,
-    "playlists-not-merged": (s: string, n?: number) => `${n ?? ""} spillelisteelementer fra ${s} ble ikke tatt med. Spillelister hentes foreløpig bare fra én fil: den prioriterte, eller den med nyest format.`,
-    "bookmarks-dropped": (s: string, n?: number) => `${n ?? ""} bokmerker fra ${s} fikk ikke plass (maks 10 per publikasjon).`,
-    "old-backup": (s: string) => `${s} er mye eldre enn de andre. Notater og understrekinger du har slettet etter at den ble laget, kan komme tilbake.`,
-  } as Record<string, (s: string, n?: number) => string>,
-  errors: {
-    "not-zip": "Filen er ikke en gyldig sikkerhetskopi.",
-    "no-manifest": "Filen mangler innholdsfortegnelse (manifest.json).",
-    "bad-manifest": "Innholdsfortegnelsen i filen kunne ikke leses.",
-    "no-database": "Filen mangler databasen.",
-    "unsupported-schema": "En av filene har en formatversjon som ikke støttes ennå.",
-    "unexpected-structure": "En av filene har en uventet oppbygning. Ingenting ble endret.",
-    "integrity": "Kontrollen av resultatet feilet, så ingen fil ble laget. Ingenting er endret.",
-    "unknown": "Noe gikk galt.",
-  } as Record<string, string>,
-  privacyLink: "Personvern",
-  offline: {
-    pending: "Gjør klar for bruk uten nett …",
-    ready: "✓ Klar til bruk uten nett",
-    error: "Bruk uten nett virker ikke her",
-    unsupported: "Denne nettleseren støtter ikke bruk uten nett",
-  },
-  install: "Tips: legg siden til på Hjem-skjermen, så fungerer den som en app, også uten nett.",
-  sharedLoaded: (n: number) => `${n} fil(er) mottatt fra deling.`,
-};
+import { de } from "./locales/de.ts";
+import { en } from "./locales/en.ts";
+import { es } from "./locales/es.ts";
+import { setFormatLocale } from "./locales/format.ts";
+import { fr } from "./locales/fr.ts";
+import { nb, type Strings } from "./locales/nb.ts";
+import { pt } from "./locales/pt.ts";
 
-const en: typeof nb = {
-  tagline: "Merge notes and highlights from several devices into one backup.",
-  privacy: "Everything happens on this device. Your files are never uploaded anywhere.",
-  unofficial: "Unofficial tool. Not made by or affiliated with the publisher of the study app.",
-  step1: "1. Choose the backups",
-  step1Help: "Make a new backup in the study app on each device (in the app's Settings), save the files to Files or send them to this device, and choose them here.",
-  choose: "Choose files …",
-  dropHint: "or drop .jwlibrary files here",
-  primary: "Priority",
-  priorityHelp: "The order is the priority. Where two devices highlighted the same place differently, the highlight from the top device is used. Notes are never lost: all are kept, and for the same note the newest version is used. Use the arrows to change the order.",
-  priorityN: (n) => `Priority ${n}`,
-  moveUp: "Move up",
-  moveDown: "Move down",
-  remove: "Remove",
-  notesN: (n) => `${fmt(n)} notes`,
-  marksN: (n) => `${fmt(n)} highlights`,
-  unsupported: (v) => `Format version ${v} is not supported yet.`,
-  olderFormat: (v) => `older format (${v})`,
-  upgraded: (v) => `Older backups were converted to the newest format (${v}).`,
-  reading: "Reading …",
-  step2: "2. Previous merge (optional)",
-  step2Help: "With the file from last time, things you deleted on one device are deleted in the result too. Without it, everything from every file is kept.",
-  useStored: (d) => `Use the merge made on this device ${d}`,
-  chooseBase: "Choose previous merged file …",
-  noBase: "No previous file chosen",
-  step3: "3. Merge",
-  mergeBtn: "Merge",
-  merging: "Merging …",
-  needTwo: "Choose at least one file (usually two or more).",
-  resultTitle: "Done!",
-  resultTotals: "In the merged file",
-  fromOthers: "Brought in from the other devices",
-  conflicts: "Conflicts resolved",
-  deletions: "Deletions carried over from last time",
-  notes: "Notes", marks: "Highlights", tags: "Tags", bookmarks: "Bookmarks", inputs: "Filled-in fields",
-  trimmed: "Highlights shortened where they overlapped",
-  covered: "Highlights fully covered by another (the priority device's colour is used)",
-  split: "Highlights split in two",
-  relinked: "Notes moved to the highlight that covered them",
-  dupNotes: "Identical notes merged",
-  updNotes: "Notes updated to the newest version",
-  updMarks: "Highlights with a changed colour",
-  moved: "Bookmarks moved to a free slot",
-  none: "None",
-  download: "Download file",
-  share: "Share / open in app",
-  openHint: "On iPhone and iPad: choose “Save to Files” in the share sheet (or download the file). Then open the study app, go to restoring a backup in its settings, and pick the file there.",
-  next: "What to do now",
-  nextSteps: [
-    "Make sure you have a fresh backup from every device. Restoring replaces everything in the app.",
-    "Restore the merged file in the study app on one device (via restoring a backup in the app's settings). Check that everything looks right.",
-    "Restore the same file on every other device so they all match.",
-    "Next time: add this file as the “previous merge” so deletions are carried over too.",
-  ],
-  warn: {
-    "not-synced-with-base": (s) => `${s} does not seem to have received the previous merged file, so what is missing there is not deleted.`,
-    "playlists-not-merged": (s, n) => `${n ?? ""} playlist items from ${s} were not included. Playlists are only taken from one file for now: the priority file, or the one with the newest format.`,
-    "bookmarks-dropped": (s, n) => `${n ?? ""} bookmarks from ${s} did not fit (max 10 per publication).`,
-    "old-backup": (s) => `${s} is much older than the others. Notes and highlights you deleted after it was made may come back.`,
-  },
-  errors: {
-    "not-zip": "The file is not a valid backup.",
-    "no-manifest": "The file has no manifest (manifest.json).",
-    "bad-manifest": "The file's manifest could not be read.",
-    "no-database": "The file has no database.",
-    "unsupported-schema": "One of the files has a format version that is not supported yet.",
-    "unexpected-structure": "One of the files has an unexpected structure. Nothing was changed.",
-    "integrity": "Checking the result failed, so no file was made. Nothing has changed.",
-    "unknown": "Something went wrong.",
-  },
-  privacyLink: "Privacy",
-  offline: {
-    pending: "Getting ready for offline use …",
-    ready: "✓ Ready to use offline",
-    error: "Offline use does not work here",
-    unsupported: "This browser does not support offline use",
-  },
-  install: "Tip: add this page to your Home Screen and it works like an app, even offline.",
-  sharedLoaded: (n) => `${n} file(s) received from sharing.`,
-};
+export { fmt, fmtDate } from "./locales/format.ts";
 
-export const lang = (navigator.language || "en").toLowerCase();
-const isNb = /^(nb|no|nn)\b/.test(lang);
-export const t = isNb ? nb : en;
-export const fmt = (n: number) => n.toLocaleString(isNb ? "nb-NO" : undefined);
-export const fmtDate = (iso: string) => {
-  const d = new Date(iso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(isNb ? "nb-NO" : undefined, { day: "numeric", month: "short", year: "numeric" });
-};
-document.documentElement.lang = isNb ? "nb" : "en";
+/** Languages offered in the language menu, named in their own language. */
+export const LANGUAGES = [
+  { code: "en", name: "English", strings: en },
+  { code: "es", name: "Español", strings: es },
+  { code: "pt", name: "Português", strings: pt },
+  { code: "fr", name: "Français", strings: fr },
+  { code: "de", name: "Deutsch", strings: de },
+  { code: "nb", name: "Norsk", strings: nb },
+] as const;
+export type LangCode = (typeof LANGUAGES)[number]["code"];
+
+const STORAGE_KEY = "lang";
+const preferred = (): readonly string[] =>
+  typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+/** "no", "nn" and "nb" all mean Norwegian here. */
+const toCode = (tag: string) => tag.toLowerCase().split("-")[0].replace(/^(no|nn)$/, "nb");
+const isCode = (c: string | null): c is LangCode => LANGUAGES.some((l) => l.code === c);
+
+function detect(): LangCode {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (isCode(saved)) return saved;
+  } catch { /* storage blocked */ }
+  for (const tag of preferred()) {
+    const c = toCode(tag);
+    if (isCode(c)) return c;
+  }
+  return "en";
+}
+
+export let lang: LangCode = "en";
+export let t: Strings = en;
+
+/** Switch language. `remember` stores the choice for the next visit. */
+export function setLang(code: LangCode, remember = false) {
+  lang = code;
+  t = LANGUAGES.find((l) => l.code === code)!.strings;
+  // Use the browser's own regional variant when it matches (e.g. pt-BR), for numbers and dates.
+  setFormatLocale(preferred().find((tag) => toCode(tag) === code) ?? (code === "nb" ? "nb-NO" : code));
+  document.documentElement.lang = code;
+  if (remember) {
+    try { localStorage.setItem(STORAGE_KEY, code); } catch { /* storage blocked */ }
+  }
+}
+
+setLang(detect());

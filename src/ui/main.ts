@@ -1,6 +1,6 @@
 import { registerSW } from "virtual:pwa-register";
 import type { MergeReport } from "../core/merge.ts";
-import { fmt, fmtDate, t } from "./i18n.ts";
+import { fmt, fmtDate, lang, LANGUAGES, setLang, t, type LangCode } from "./i18n.ts";
 import type { BackupInfo, WorkerRequest, WorkerResponse } from "./protocol.ts";
 import { loadLastMerge, saveLastMerge, type StoredMerge } from "./storage.ts";
 import "./style.css";
@@ -174,6 +174,12 @@ function render() {
   const canShare = !!state.result && typeof navigator.canShare === "function" && navigator.canShare({ files: [resultFile()] });
 
   $("#app").innerHTML = `
+    <label class="lang">
+      <span aria-hidden="true">🌐</span>
+      <select id="lang" aria-label="Language">
+        ${LANGUAGES.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${l.name}</option>`).join("")}
+      </select>
+    </label>
     <header>
       <img src="icon-192.png" alt="" width="48" height="48">
       <div><h1>MergeMyNotes</h1><p>${t.tagline}</p></div>
@@ -225,10 +231,14 @@ function render() {
     <footer>
       <p class="offline ${state.offline}">${t.offline[state.offline]}${state.offlineError ? ` <span class="muted">(${esc(state.offlineError)})</span>` : ""}</p>
       <p class="muted">${t.install}</p>
-      <p class="muted">${t.unofficial} · <a href="privacy">${t.privacyLink}</a></p>
+      <p class="muted">${t.unofficial} · <a href="privacy#${lang}">${t.privacyLink}</a></p>
     </footer>`;
 
   // Event handlers
+  $<HTMLSelectElement>("#lang").onchange = (e) => {
+    setLang((e.target as HTMLSelectElement).value as LangCode, true);
+    render();
+  };
   $<HTMLInputElement>("#files").onchange = async (e) => {
     const input = e.target as HTMLInputElement;
     const files = await Promise.all([...(input.files ?? [])].map(readFile));

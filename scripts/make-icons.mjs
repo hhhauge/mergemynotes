@@ -55,7 +55,29 @@ const bleed = svg({ fullBleed: true, scale: 0.98 });
 // Maskable icons may be cropped to a circle of 80 % of the width: keep the artwork smaller.
 const maskable = svg({ fullBleed: true, scale: 0.74 });
 
+// Link preview image (Open Graph), 1200 × 630, in English for international sharing.
+const og = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="ogbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogbg)"/>
+  ${normal.replace("<svg ", '<svg x="70" y="135" width="360" height="360" ')}
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#0f172a">
+    <text x="480" y="250" font-size="84" font-weight="700">MergeMyNotes</text>
+    <text x="482" y="322" font-size="38" fill="#334155">Merge notes and highlights from</text>
+    <text x="482" y="372" font-size="38" fill="#334155">all your devices into one backup.</text>
+    <text x="482" y="452" font-size="30" font-weight="600" fill="#2563eb">Free · Private · Works offline</text>
+    <text x="482" y="500" font-size="28" fill="#64748b">mergemynotes.app</text>
+  </g>
+</svg>`;
+
 writeFileSync("public/icon.svg", normal);
+writeFileSync("public/og-image.png", new Resvg(og, {
+  fitTo: { mode: "width", value: 1200 },
+  font: { loadSystemFonts: true, defaultFontFamily: "Helvetica Neue" },
+}).render().asPng());
 writeFileSync("public/icon-192.png", png(normal, 192));
 writeFileSync("public/icon-512.png", png(normal, 512));
 writeFileSync("public/icon-maskable-512.png", png(maskable, 512));

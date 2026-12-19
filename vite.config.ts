@@ -31,6 +31,7 @@ export default defineConfig({
       injectRegister: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,wasm,png,svg}"],
+        globIgnores: ["og-image.png"],
         maximumFileSizeToCacheInBytes: 5_000_000,
         // Cloudflare redirects /index.html → / and /privacy.html → /privacy. Precache the final
         // URLs so the service worker never stores redirected responses (iOS Safari dislikes them).

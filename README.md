@@ -39,9 +39,9 @@ npm run merge -- [--base previous.jwlibrary] out.jwlibrary primary.jwlibrary oth
 ## Layout
 
 - `src/core/`: the merge core (TypeScript, sql.js + fflate). Used by the web app, the CLI and later the native apps.
-- `src/ui/`: the web app (PWA). The merge itself runs in a Web Worker. UI strings live in `src/ui/i18n.ts`.
+- `src/ui/`: the web app (PWA). The merge itself runs in a Web Worker. UI strings live in `src/ui/locales/` (English, Spanish, Portuguese, French, German, Norwegian); `src/ui/i18n.ts` picks one from the browser language or the language menu. To add a language, copy `en.ts`, translate it and add it to `LANGUAGES`. The privacy page (`public/privacy.html`) has one section per language.
 - `src/sw.ts`: service worker for offline use and Android sharing (Web Share Target).
-- `scripts/make-icons.mjs`: renders all app icons from one SVG design (`npm run icons`).
+- `scripts/make-icons.mjs`: renders all app icons and the link preview image (`og-image.png`) from one SVG design (`npm run icons`).
 - `tests/`: unit tests with synthetic databases (`tests/fixtures/schema-v*.sql` are empty schemas with no user data).
 
 Real backups must never be committed (`*.jwlibrary` is in `.gitignore`).

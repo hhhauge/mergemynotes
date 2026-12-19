@@ -7,3 +7,5 @@ h1 { font-size: 1.5rem; }
 li { margin-bottom: 8px; }
 hr { margin: 32px 0; border: none; border-top: 1px solid var(--muted); opacity: 0.3; }
 .muted { color: var(--muted); font-size: 0.9rem; }
+.langs { font-size: 0.9rem; line-height: 1.8; }
+section { scroll-margin-top: 16px; }
