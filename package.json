@@ -1,5 +1,5 @@
 {
-  "name": "notebridge",
+  "name": "mergemynotes",
   "version": "0.1.0",
   "private": true,
   "description": "Unofficial tool that merges study-app backups (.jwlibrary) from several devices into one, entirely in the browser.",
@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "merge": "node --experimental-strip-types scripts/merge-cli.ts"
+    "merge": "node --experimental-strip-types scripts/merge-cli.ts",
+    "deploy:cloudflare": "npm run build && npx wrangler pages deploy dist --project-name mergemynotes"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -21,6 +22,10 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "workbox-precaching": "^7.4.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

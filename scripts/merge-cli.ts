@@ -1,6 +1,6 @@
 /**
- * Flett sikkerhetskopier fra kommandolinjen.
- *   npm run merge -- [--base forrige.jwlibrary] ut.jwlibrary primær.jwlibrary annen.jwlibrary ...
+ * Merge backups from the command line.
+ *   npm run merge -- [--base previous.jwlibrary] out.jwlibrary primary.jwlibrary other.jwlibrary ...
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -14,7 +14,7 @@ const bi = args.indexOf("--base");
 if (bi >= 0) [, basePath] = args.splice(bi, 2);
 const [out, ...inputs] = args;
 if (!out || inputs.length === 0) {
-  console.error("Bruk: npm run merge -- [--base forrige.jwlibrary] ut.jwlibrary primær.jwlibrary annen.jwlibrary ...");
+  console.error("Usage: npm run merge -- [--base previous.jwlibrary] out.jwlibrary primary.jwlibrary other.jwlibrary ...");
   process.exit(1);
 }
 const load = (p: string) => readBackup(new Uint8Array(readFileSync(p)), basename(p));
@@ -22,4 +22,4 @@ const t0 = performance.now();
 const { backup, report } = await mergeBackups(await initSqlJs(), inputs.map(load), { base: basePath ? load(basePath) : undefined });
 writeFileSync(out, writeBackup(backup));
 console.log(JSON.stringify(report, null, 2));
-console.log(`Skrevet ${out} på ${Math.round(performance.now() - t0)} ms`);
+console.log(`Wrote ${out} in ${Math.round(performance.now() - t0)} ms`);

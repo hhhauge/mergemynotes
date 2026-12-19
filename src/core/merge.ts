@@ -3,7 +3,7 @@ import { type Backup, type Manifest, formatLocalDate, formatLocalTimestamp, sha2
 import { Db } from "./db.ts";
 import {
   LOCATION_COLUMNS, type Mark, type Note, type Snapshot, bookmarkKey, inputKey, loadSnapshot,
-  locationKey, noteSignature, sameMark, sameNoteText, tagKey, tagLinkKey,
+  locationKey, noteSignature, sameMark, sameNoteText, tagKey,
 } from "./snapshot.ts";
 import { subtract } from "./ranges.ts";
 
@@ -22,7 +22,7 @@ const REQUIRED_TABLES: Record<string, string[]> = {
   PlaylistItem: ["PlaylistItemId"],
 };
 
-/** Andel av forrige flettede fil en enhet maks kan mangle og fortsatt regnes som «synket». */
+/** Largest share of the previous merged file a device may lack and still count as “synced”. */
 const SYNCED_MAX_MISSING = 0.2;
 
 export type WarningCode = "playlists-not-merged" | "not-synced-with-base" | "bookmarks-dropped";
@@ -32,14 +32,14 @@ export interface SourceReport {
   deviceName: string;
   notes: number;
   marks: number;
-  /** null når det ikke er oppgitt noen forrige flettet fil */
+  /** null when no previous merged file was given */
   synced: boolean | null;
 }
 
 export interface MergeReport {
   sources: SourceReport[];
   result: { notes: number; marks: number; tags: number; bookmarks: number; inputs: number };
-  /** Det som kom inn fra andre enheter enn den første (primære). */
+  /** What came in from devices other than the first (primary) one. */
   added: { notes: number; marks: number; tags: number; tagLinks: number; bookmarks: number; inputs: number };
   sharedMarks: number;
   sharedNotes: number;
@@ -58,7 +58,7 @@ export interface MergeReport {
 }
 
 export interface MergeOptions {
-  /** Forrige flettede fil. Gir støtte for slettinger (tre-veis fletting). */
+  /** The previous merged file. Enables deletions (three-way merge). */
   base?: Backup;
   deviceName?: string;
   now?: Date;
@@ -103,8 +103,8 @@ function validate(b: Backup, db: Db) {
 }
 
 /**
- * Fletter sikkerhetskopier. Den første i lista er primær: den vinner når
- * understrekinger overlapper, og dens spillelister og mediefiler beholdes.
+ * Merges backups. The first in the list is the primary: it wins where
+ * highlights overlap, and its playlists and media files are kept.
  */
 export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: MergeOptions = {}): Promise<MergeResult> {
   if (backups.length === 0) throw new MergeError("no-input", "No backups given");
@@ -135,7 +135,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       warnings: [],
     };
 
-    // ---------- 1. Finn slettinger (krever forrige flettede fil) ----------
+    // ---------- 1. Find deletions (needs the previous merged file) ----------
     const del = {
       marks: new Set<string>(), notes: new Set<string>(), tags: new Set<string>(),
       tagLinks: new Set<string>(), bookmarks: new Set<string>(), inputs: new Set<string>(),
@@ -191,7 +191,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       };
     }
 
-    // ---------- 2. Klargjør resultatet: primærdatabasen tømt for brukerdata ----------
+    // ---------- 2. Prepare the result: the primary database emptied of user data ----------
     const out = new Db(new SQL.Database(backups[0].db));
     opened.push(out);
     out.run("PRAGMA foreign_keys = OFF");
@@ -227,10 +227,10 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
     const nextPos = new Map<number, number>();
     for (const r of out.all("SELECT TagId, MAX(Position) AS p FROM TagMap GROUP BY TagId")) nextPos.set(Number(r.TagId), Number(r.p) + 1);
 
-    // Resultatets tilstand
+    // State of the result
     const markId = new Map<string, number>();          // GUID -> UserMarkId
     const markModel = new Map<string, Mark>();
-    const coveredBy = new Map<string, number>();       // GUID for fjernet understreking -> UserMarkId som dekker den
+    const coveredBy = new Map<string, number>();       // GUID of a removed highlight -> UserMarkId that covers it
     const rangeIndex = new Map<string, { start: number; end: number; id: number }[]>();
     const noteId = new Map<string, number>();
     const noteModel = new Map<string, Note>();
@@ -250,12 +250,12 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       return id;
     };
 
-    // ---------- 3. Legg inn hver enhet i prioritert rekkefølge ----------
+    // ---------- 3. Add each device in priority order ----------
     snaps.forEach((s, dev) => {
       const primary = dev === 0;
       const pendingRanges: [string, { start: number; end: number; id: number }][] = [];
 
-      // Understrekinger
+      // Highlights
       for (const m of s.marks.values()) {
         const loc = ensureLoc(m.loc, s);
         const existing = markModel.get(m.guid);
@@ -276,7 +276,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
           }
           continue;
         }
-        // Kutt bort det som overlapper understrekinger fra enheter med høyere prioritet
+        // Cut away whatever overlaps highlights from higher-priority devices
         const pieces: Mark["ranges"] = [];
         const covering = new Set<number>();
         for (const r of m.ranges) {
@@ -295,7 +295,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
           continue;
         }
         if (covering.size) report.trimmedMarks++;
-        // Hver understreking kan ha høyst ett område per avsnitt; ekstra biter blir egne understrekinger
+        // A highlight can have at most one range per paragraph; extra pieces become highlights of their own
         const groups: Mark["ranges"][] = [];
         for (const p of pieces) {
           let g = groups.find((g) => !g.some((x) => x.blockType === p.blockType && x.identifier === p.identifier));
@@ -318,7 +318,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         list.push(r);
       }
 
-      // Notater
+      // Notes
       const pendingSigs: [string, number][] = [];
       for (const n of s.notes.values()) {
         const existing = noteModel.get(n.guid);
@@ -358,10 +358,10 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         pendingSigs.push([sig, id]);
         if (!primary) report.added.notes++;
       }
-      // Like notater slås bare sammen på tvers av enheter, aldri innenfor samme enhet
+      // Identical notes are merged only across devices, never within one device
       for (const [sig, id] of pendingSigs) if (!noteBySig.has(sig)) noteBySig.set(sig, id);
 
-      // Etiketter
+      // Tags
       for (const t of s.tags.values()) {
         const k = tagKey(t);
         if (!tagId.has(k)) {
@@ -384,7 +384,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         if (!primary) report.added.tagLinks++;
       }
 
-      // Bokmerker
+      // Bookmarks
       let dropped = 0;
       for (const b of s.bookmarks.values()) {
         const k = bookmarkKey(b);
@@ -410,7 +410,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         report.warnings.push({ code: "bookmarks-dropped", source: backups[dev].fileName, count: dropped });
       }
 
-      // Utfylte felt
+      // Input fields
       for (const [k, f] of s.inputs) {
         const loc = ensureLoc(f.loc, s);
         const cur = inputModel.get(k);
@@ -434,7 +434,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       }
     });
 
-    // ---------- 4. Avslutt og kontroller ----------
+    // ---------- 4. Finish and verify ----------
     out.run("UPDATE LastModified SET LastModified = ?", [now.toISOString().replace(/\.\d{3}Z$/, "Z")]);
     out.run("COMMIT");
     const integrity = out.value("PRAGMA integrity_check");
@@ -471,7 +471,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
     return { backup: { fileName, manifest, db: dbBytes, files: { ...backups[0].files } }, report };
   } finally {
     for (const db of opened) {
-      try { db.close(); db.raw.close(); } catch { /* allerede lukket */ }
+      try { db.close(); db.raw.close(); } catch { /* already closed */ }
     }
   }
 }

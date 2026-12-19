@@ -1,4 +1,4 @@
-/** Trekk fra inklusive heltallsintervaller `cuts` fra `intervals`. */
+/** Subtract the inclusive integer intervals `cuts` from `intervals`. */
 export function subtract(intervals: [number, number][], cuts: [number, number][]): [number, number][] {
   let out = intervals.slice();
   for (const [cs, ce] of cuts) {

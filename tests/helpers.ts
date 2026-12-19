@@ -6,7 +6,7 @@ const SCHEMA = readFileSync(new URL("./fixtures/schema-v16.sql", import.meta.url
 let sql: Promise<SqlJsStatic> | undefined;
 export const getSql = () => (sql ??= initSqlJs());
 
-/** Lag en tom v16-database og la `fill` legge inn testdata. */
+/** Create an empty v16 database and let `fill` insert test data. */
 export async function makeBackup(name: string, fill: (db: Database) => void): Promise<Backup> {
   const SQL = await getSql();
   const db = new SQL.Database();
@@ -27,7 +27,7 @@ export async function makeBackup(name: string, fill: (db: Database) => void): Pr
   };
 }
 
-/** Bibelkapittel-sted: Matteus (40) kapittel `ch` i nwtsty, norsk (MepsLanguage 2). */
+/** Bible chapter location: Matthew (40) chapter `ch` in nwtsty, Norwegian (MepsLanguage 2). */
 export function chapter(db: Database, id: number, ch: number) {
   db.run("INSERT INTO Location (LocationId, BookNumber, ChapterNumber, KeySymbol, MepsLanguage, Type) VALUES (?,40,?,'nwtsty',2,0)", [id, ch]);
 }

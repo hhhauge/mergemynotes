@@ -15,12 +15,12 @@ export interface Manifest {
   [key: string]: unknown;
 }
 
-/** En utpakket sikkerhetskopi: manifest, databasen og eventuelle andre filer (miniatyrbilder, media). */
+/** An unpacked backup: manifest, database and any other files (thumbnails, media). */
 export interface Backup {
   fileName: string;
   manifest: Manifest;
   db: Uint8Array;
-  /** Alle andre filer i arkivet, unntatt manifest.json og databasen. */
+  /** Every other file in the archive, except manifest.json and the database. */
   files: Record<string, Uint8Array>;
 }
 
@@ -73,7 +73,7 @@ export async function sha256Hex(data: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Lokal tid i formatet appen bruker, f.eks. 2026-12-19T13:22:26+0100 */
+/** Local time in the format the app uses, e.g. 2026-12-19T13:22:26+0100 */
 export function formatLocalTimestamp(d: Date): string {
   const p = (n: number) => String(Math.abs(n)).padStart(2, "0");
   const off = -d.getTimezoneOffset();

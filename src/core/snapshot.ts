@@ -2,9 +2,9 @@ import type { SqlValue } from "sql.js";
 import { Db, type Row } from "./db.ts";
 
 /**
- * En enhetsuavhengig beskrivelse av brukerdataene i én database.
- * Alle koblinger er uttrykt med stabile nøkler (GUID, stedsnøkkel, etikettnavn)
- * i stedet for rad-id-er, som er forskjellige fra enhet til enhet.
+ * A device-independent description of the user data in one database.
+ * All references use stable keys (GUID, location key, tag name) instead of
+ * row ids, which differ from device to device.
  */
 
 export const LOCATION_COLUMNS = [
@@ -49,7 +49,7 @@ export interface Bookmark {
 }
 
 export interface Snapshot {
-  /** stedsnøkkel -> rad fra Location (uten id) */
+  /** location key -> Location row (without id) */
   locations: Map<string, Row>;
   marks: Map<string, Mark>;
   notes: Map<string, Note>;

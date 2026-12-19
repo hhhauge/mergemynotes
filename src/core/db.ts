@@ -2,7 +2,7 @@ import type { Database, SqlValue, Statement } from "sql.js";
 
 export type Row = Record<string, SqlValue>;
 
-/** Liten hjelper rundt sql.js med gjenbruk av forberedte spørringer. */
+/** Small helper around sql.js that reuses prepared statements. */
 export class Db {
   private cache = new Map<string, Statement>();
   raw: Database;
@@ -50,7 +50,7 @@ export class Db {
     st.reset();
   }
 
-  /** Kjør en INSERT og returner ny rad-id. */
+  /** Run an INSERT and return the new row id. */
   insert(sql: string, params: SqlValue[] = []): number {
     this.run(sql, params);
     return Number(this.value("SELECT last_insert_rowid()"));
