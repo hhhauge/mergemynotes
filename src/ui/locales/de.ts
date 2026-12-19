@@ -36,6 +36,7 @@ export const de: Strings = {
   conflicts: "Gelöste Konflikte",
   deletions: "Vom letzten Mal übernommene Löschungen",
   notes: "Notizen", marks: "Markierungen", tags: "Tags", bookmarks: "Lesezeichen", inputs: "Ausgefüllte Felder",
+  playlists: "Playlists", playlistItems: "Playlist-Einträge",
   trimmed: "Markierungen, die dort gekürzt wurden, wo sie sich überschnitten",
   covered: "Markierungen, die vollständig von einer anderen überdeckt waren (die Farbe des Geräts mit Priorität wird verwendet)",
   split: "Markierungen, die in zwei geteilt wurden",
@@ -57,7 +58,8 @@ export const de: Strings = {
   ],
   warn: {
     "not-synced-with-base": (s) => `${s} scheint die vorherige zusammengeführte Datei nicht erhalten zu haben. Was dort fehlt, wird deshalb nicht gelöscht.`,
-    "playlists-not-merged": (s, n) => `${n ?? ""} Playlist-Einträge aus ${s} wurden nicht übernommen. Playlists kommen vorerst nur aus einer Datei: der mit Priorität oder der mit dem neuesten Format.`,
+    "playlists-not-merged": (s, n) => `${n ?? ""} Playlist-Einträge aus ${s} wurden nicht übernommen. Die Datei hat ein älteres Format (8), in dem Playlists anders aufgebaut sind.`,
+    "media-missing": (_s, n) => `${n ?? ""} Bilder oder Videos aus den Playlists fehlten in der Sicherung und wurden nicht übernommen.`,
     "bookmarks-dropped": (s, n) => `${n ?? ""} Lesezeichen aus ${s} hatten keinen Platz (höchstens 10 pro Publikation).`,
     "old-backup": (s) => `${s} ist viel älter als die anderen. Notizen und Markierungen, die du danach gelöscht hast, können wieder auftauchen.`,
   },
@@ -72,6 +74,9 @@ export const de: Strings = {
     "unknown": "Etwas ist schiefgelaufen.",
   },
   privacyLink: "Datenschutz",
+  helpLink: "So geht’s, Schritt für Schritt",
+  guideLink: "Anleitung",
+  sourceLink: "Quellcode",
   offline: {
     pending: "Wird für die Offline-Nutzung vorbereitet …",
     ready: "✓ Bereit für die Offline-Nutzung",

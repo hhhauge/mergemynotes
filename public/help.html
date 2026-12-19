@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MergeMyNotes – How it works</title>
+    <meta name="description" content="Step by step: make a backup on each device, merge them with MergeMyNotes and restore the result everywhere." />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="stylesheet" href="static.css" />
+  </head>
+  <body>
+    <main>
+      <p><a href="./">← MergeMyNotes</a></p>
+      <nav class="langs" aria-label="Language">
+        <a href="#en" lang="en">English</a> · <a href="#es" lang="es">Español</a> · <a href="#pt" lang="pt">Português</a> ·
+        <a href="#fr" lang="fr">Français</a> · <a href="#de" lang="de">Deutsch</a> · <a href="#nb" lang="nb">Norsk</a>
+      </nav>
+      <img class="flow" src="help-flow.svg" width="720" height="220"
+        alt="Backups from several devices are merged into one file, which is restored on every device." />
+
+      <section id="en" lang="en">
+        <h1>How to merge your notes</h1>
+        <p>Each device keeps its own notes and highlights. With MergeMyNotes you combine them into one backup and restore it on every device, so they all have everything. The first time takes about ten minutes.</p>
+
+        <h2>1. Make a backup on each device</h2>
+        <p>Open the study app, go to <b>Settings</b> and find <b>Backup</b>. Choose <b>Create backup</b>. The exact names can differ a little between app versions and devices.</p>
+        <ul>
+          <li><b>iPhone and iPad (also Mac):</b> the share sheet opens. Choose “Save to Files” and save in iCloud Drive, so you can reach the file from your other devices.</li>
+          <li><b>Android:</b> choose where to save the file, for example Google Drive or Downloads.</li>
+          <li><b>Windows:</b> choose a folder, for example in OneDrive.</li>
+        </ul>
+
+        <h2>2. Gather the files on one device</h2>
+        <p>Put all the backup files (they end in <code>.jwlibrary</code>) on the device where you will merge. The easiest way is a shared cloud folder such as iCloud Drive, Google Drive or OneDrive. AirDrop or emailing them to yourself also works.</p>
+
+        <h2>3. Merge</h2>
+        <ol>
+          <li>Open <a href="./">mergemynotes.app</a> and choose all the backups.</li>
+          <li>Put the device you trust most at the top. Where two devices highlighted the same place differently, the top one is used. Notes are never lost.</li>
+          <li>If you have merged before, choose the previous merged file in step 2, so deletions are carried over.</li>
+          <li>Tap <b>Merge</b> and save the file (<b>Download</b>, or “Save to Files” on iPhone and iPad).</li>
+        </ol>
+
+        <h2>4. Restore on every device</h2>
+        <ol>
+          <li>First make a fresh backup on the device (step 1). Restoring replaces everything in the study app.</li>
+          <li>In the study app, go to <b>Settings → Backup</b> and choose <b>Restore backup</b>. Pick the merged file.</li>
+          <li>Check that your notes and highlights look right, then do the same on your other devices.</li>
+        </ol>
+        <p class="note">On iPhone and iPad, the study app does not appear in the share sheet. Save the file in Files first, and pick it from the study app instead.</p>
+
+        <h2>5. Next time</h2>
+        <p>Keep the merged file. Next time, make new backups on each device and add the merged file as the “previous merge”. Then what you deleted on one device is deleted everywhere. On the device where you merge, the last merge is remembered automatically.</p>
+
+        <h2>Questions</h2>
+        <dl>
+          <dt>Are my files uploaded?</dt>
+          <dd>No. Everything happens in the browser on your device, and the page works offline once it has loaded.</dd>
+          <dt>What if something goes wrong?</dt>
+          <dd>Restore the fresh backup you made before restoring the merged file. Then everything is as it was.</dd>
+          <dt>Can I use an old backup?</dt>
+          <dd>Yes, but notes and highlights you deleted after it was made may come back. The page warns you about this.</dd>
+          <dt>Are playlists included?</dt>
+          <dd>Yes, playlists with the same name are merged, including your own pictures and videos. Playlists from very old backups (format 8) cannot be merged.</dd>
+          <dt>Is this an official tool?</dt>
+          <dd>No. MergeMyNotes is unofficial and not affiliated with the publisher of the study app.</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section id="es" lang="es">
+        <h1>Cómo combinar tus notas</h1>
+        <p>Cada dispositivo guarda sus propias notas y subrayados. Con MergeMyNotes los combinas en una sola copia de seguridad y la restauras en todos los dispositivos, para que todos tengan todo. La primera vez lleva unos diez minutos.</p>
+
+        <h2>1. Haz una copia de seguridad en cada dispositivo</h2>
+        <p>Abre la aplicación de estudio, ve a <b>Ajustes</b> y busca <b>Copia de seguridad</b>. Elige <b>Crear copia de seguridad</b>. Los nombres exactos pueden variar un poco según la versión y el dispositivo.</p>
+        <ul>
+          <li><b>iPhone y iPad (también Mac):</b> se abre el menú de compartir. Elige «Guardar en Archivos» y guárdala en iCloud Drive, para poder abrirla desde tus otros dispositivos.</li>
+          <li><b>Android:</b> elige dónde guardar el archivo, por ejemplo Google Drive o Descargas.</li>
+          <li><b>Windows:</b> elige una carpeta, por ejemplo en OneDrive.</li>
+        </ul>
+
+        <h2>2. Reúne los archivos en un dispositivo</h2>
+        <p>Pon todos los archivos de copia de seguridad (terminan en <code>.jwlibrary</code>) en el dispositivo donde vas a combinarlos. Lo más fácil es una carpeta compartida en la nube, como iCloud Drive, Google Drive u OneDrive. También sirve AirDrop o enviártelos por correo.</p>
+
+        <h2>3. Combina</h2>
+        <ol>
+          <li>Abre <a href="./">mergemynotes.app</a> y elige todas las copias de seguridad.</li>
+          <li>Pon arriba el dispositivo en el que más confíes. Si dos dispositivos subrayaron el mismo lugar de forma distinta, se usa el de arriba. Las notas nunca se pierden.</li>
+          <li>Si ya combinaste antes, elige el archivo combinado anterior en el paso 2, para que se apliquen los borrados.</li>
+          <li>Toca <b>Combinar</b> y guarda el archivo (<b>Descargar</b>, o «Guardar en Archivos» en iPhone y iPad).</li>
+        </ol>
+
+        <h2>4. Restaura en todos los dispositivos</h2>
+        <ol>
+          <li>Primero haz una copia de seguridad reciente en el dispositivo (paso 1). Restaurar reemplaza todo lo que hay en la aplicación de estudio.</li>
+          <li>En la aplicación de estudio, ve a <b>Ajustes → Copia de seguridad</b> y elige <b>Restaurar copia de seguridad</b>. Elige el archivo combinado.</li>
+          <li>Comprueba que tus notas y subrayados se vean bien y haz lo mismo en tus otros dispositivos.</li>
+        </ol>
+        <p class="note">En iPhone y iPad, la aplicación de estudio no aparece en el menú de compartir. Guarda primero el archivo en Archivos y elígelo desde la aplicación de estudio.</p>
+
+        <h2>5. La próxima vez</h2>
+        <p>Guarda el archivo combinado. La próxima vez, haz copias nuevas en cada dispositivo y añade el archivo combinado como «combinación anterior». Así, lo que borraste en un dispositivo se borra en todos. En el dispositivo donde combinas, la última combinación se recuerda automáticamente.</p>
+
+        <h2>Preguntas</h2>
+        <dl>
+          <dt>¿Se suben mis archivos?</dt>
+          <dd>No. Todo ocurre en el navegador de tu dispositivo, y la página funciona sin conexión una vez cargada.</dd>
+          <dt>¿Y si algo sale mal?</dt>
+          <dd>Restaura la copia reciente que hiciste antes de restaurar el archivo combinado. Así todo queda como estaba.</dd>
+          <dt>¿Puedo usar una copia antigua?</dt>
+          <dd>Sí, pero pueden volver notas y subrayados que borraste después de hacerla. La página te avisa.</dd>
+          <dt>¿Se incluyen las listas de reproducción?</dt>
+          <dd>Sí, las listas con el mismo nombre se combinan, incluidas tus propias imágenes y videos. Las listas de copias muy antiguas (formato 8) no se pueden combinar.</dd>
+          <dt>¿Es una herramienta oficial?</dt>
+          <dd>No. MergeMyNotes no es oficial y no está asociada con el editor de la aplicación de estudio.</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section id="pt" lang="pt">
+        <h1>Como juntar suas anotações</h1>
+        <p>Cada dispositivo guarda suas próprias anotações e marcações. Com o MergeMyNotes você junta tudo num só backup e o restaura em todos os dispositivos, para que todos tenham tudo. Na primeira vez leva uns dez minutos.</p>
+
+        <h2>1. Faça um backup em cada dispositivo</h2>
+        <p>Abra o aplicativo de estudo, vá em <b>Ajustes</b> e procure <b>Backup</b>. Escolha <b>Criar backup</b>. Os nomes exatos podem variar um pouco conforme a versão e o dispositivo.</p>
+        <ul>
+          <li><b>iPhone e iPad (também Mac):</b> o menu de compartilhar se abre. Escolha “Salvar em Arquivos” e salve no iCloud Drive, para acessar o arquivo dos outros dispositivos.</li>
+          <li><b>Android:</b> escolha onde salvar o arquivo, por exemplo no Google Drive ou em Downloads.</li>
+          <li><b>Windows:</b> escolha uma pasta, por exemplo no OneDrive.</li>
+        </ul>
+
+        <h2>2. Reúna os arquivos num dispositivo</h2>
+        <p>Coloque todos os arquivos de backup (terminam em <code>.jwlibrary</code>) no dispositivo onde vai juntá-los. O mais fácil é uma pasta compartilhada na nuvem, como iCloud Drive, Google Drive ou OneDrive. AirDrop ou enviar por e-mail para você mesmo também funciona.</p>
+
+        <h2>3. Junte</h2>
+        <ol>
+          <li>Abra <a href="./">mergemynotes.app</a> e escolha todos os backups.</li>
+          <li>Coloque no topo o dispositivo em que você mais confia. Se dois dispositivos marcaram o mesmo trecho de forma diferente, é usado o de cima. As anotações nunca se perdem.</li>
+          <li>Se você já juntou antes, escolha o arquivo juntado anterior no passo 2, para que as exclusões sejam aplicadas.</li>
+          <li>Toque em <b>Juntar</b> e salve o arquivo (<b>Baixar</b>, ou “Salvar em Arquivos” no iPhone e no iPad).</li>
+        </ol>
+
+        <h2>4. Restaure em todos os dispositivos</h2>
+        <ol>
+          <li>Primeiro faça um backup recente no dispositivo (passo 1). Restaurar substitui tudo o que está no aplicativo de estudo.</li>
+          <li>No aplicativo de estudo, vá em <b>Ajustes → Backup</b> e escolha <b>Restaurar backup</b>. Escolha o arquivo juntado.</li>
+          <li>Verifique se suas anotações e marcações estão certas e faça o mesmo nos outros dispositivos.</li>
+        </ol>
+        <p class="note">No iPhone e no iPad, o aplicativo de estudo não aparece no menu de compartilhar. Salve o arquivo em Arquivos primeiro e escolha-o a partir do aplicativo de estudo.</p>
+
+        <h2>5. Da próxima vez</h2>
+        <p>Guarde o arquivo juntado. Da próxima vez, faça novos backups em cada dispositivo e adicione o arquivo juntado como “junção anterior”. Assim, o que você apagou num dispositivo é apagado em todos. No dispositivo onde você junta, a última junção é lembrada automaticamente.</p>
+
+        <h2>Perguntas</h2>
+        <dl>
+          <dt>Meus arquivos são enviados para algum lugar?</dt>
+          <dd>Não. Tudo acontece no navegador do seu dispositivo, e a página funciona sem internet depois de carregada.</dd>
+          <dt>E se algo der errado?</dt>
+          <dd>Restaure o backup recente que você fez antes de restaurar o arquivo juntado. Assim tudo volta a ser como era.</dd>
+          <dt>Posso usar um backup antigo?</dt>
+          <dd>Sim, mas anotações e marcações que você apagou depois que ele foi feito podem voltar. A página avisa você.</dd>
+          <dt>As playlists são incluídas?</dt>
+          <dd>Sim, playlists com o mesmo nome são juntadas, incluindo suas próprias imagens e vídeos. Playlists de backups muito antigos (formato 8) não podem ser juntadas.</dd>
+          <dt>É uma ferramenta oficial?</dt>
+          <dd>Não. O MergeMyNotes não é oficial e não tem ligação com a editora do aplicativo de estudo.</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section id="fr" lang="fr">
+        <h1>Comment fusionner vos notes</h1>
+        <p>Chaque appareil garde ses propres notes et surlignages. Avec MergeMyNotes, vous les réunissez dans une seule sauvegarde que vous restaurez sur chaque appareil, pour qu’ils aient tous tout. La première fois prend une dizaine de minutes.</p>
+
+        <h2>1. Faites une sauvegarde sur chaque appareil</h2>
+        <p>Ouvrez l’application d’étude, allez dans <b>Réglages</b> et cherchez <b>Sauvegarde</b>. Choisissez <b>Créer une sauvegarde</b>. Les noms exacts peuvent varier un peu selon la version et l’appareil.</p>
+        <ul>
+          <li><b>iPhone et iPad (aussi Mac) :</b> le menu de partage s’ouvre. Choisissez « Enregistrer dans Fichiers » et enregistrez dans iCloud Drive, pour accéder au fichier depuis vos autres appareils.</li>
+          <li><b>Android :</b> choisissez où enregistrer le fichier, par exemple Google Drive ou Téléchargements.</li>
+          <li><b>Windows :</b> choisissez un dossier, par exemple dans OneDrive.</li>
+        </ul>
+
+        <h2>2. Rassemblez les fichiers sur un appareil</h2>
+        <p>Mettez tous les fichiers de sauvegarde (ils se terminent par <code>.jwlibrary</code>) sur l’appareil où vous allez les fusionner. Le plus simple est un dossier partagé dans le cloud, comme iCloud Drive, Google Drive ou OneDrive. AirDrop ou un e-mail à vous-même fonctionnent aussi.</p>
+
+        <h2>3. Fusionnez</h2>
+        <ol>
+          <li>Ouvrez <a href="./">mergemynotes.app</a> et choisissez toutes les sauvegardes.</li>
+          <li>Mettez en haut l’appareil auquel vous faites le plus confiance. Si deux appareils ont surligné le même passage différemment, c’est celui du haut qui est utilisé. Les notes ne sont jamais perdues.</li>
+          <li>Si vous avez déjà fusionné, choisissez le fichier fusionné précédent à l’étape 2, pour que les suppressions soient reprises.</li>
+          <li>Touchez <b>Fusionner</b> et enregistrez le fichier (<b>Télécharger</b>, ou « Enregistrer dans Fichiers » sur iPhone et iPad).</li>
+        </ol>
+
+        <h2>4. Restaurez sur chaque appareil</h2>
+        <ol>
+          <li>Faites d’abord une sauvegarde récente sur l’appareil (étape 1). La restauration remplace tout ce qui se trouve dans l’application d’étude.</li>
+          <li>Dans l’application d’étude, allez dans <b>Réglages → Sauvegarde</b> et choisissez <b>Restaurer une sauvegarde</b>. Choisissez le fichier fusionné.</li>
+          <li>Vérifiez que vos notes et surlignages sont corrects, puis faites de même sur vos autres appareils.</li>
+        </ol>
+        <p class="note">Sur iPhone et iPad, l’application d’étude n’apparaît pas dans le menu de partage. Enregistrez d’abord le fichier dans Fichiers, puis choisissez-le depuis l’application d’étude.</p>
+
+        <h2>5. La prochaine fois</h2>
+        <p>Gardez le fichier fusionné. La prochaine fois, faites de nouvelles sauvegardes sur chaque appareil et ajoutez le fichier fusionné comme « fusion précédente ». Ainsi, ce que vous avez supprimé sur un appareil est supprimé partout. Sur l’appareil où vous fusionnez, la dernière fusion est mémorisée automatiquement.</p>
+
+        <h2>Questions</h2>
+        <dl>
+          <dt>Mes fichiers sont-ils envoyés quelque part ?</dt>
+          <dd>Non. Tout se passe dans le navigateur de votre appareil, et la page fonctionne hors ligne une fois chargée.</dd>
+          <dt>Et si quelque chose se passe mal ?</dt>
+          <dd>Restaurez la sauvegarde récente faite avant de restaurer le fichier fusionné. Tout redevient comme avant.</dd>
+          <dt>Puis-je utiliser une ancienne sauvegarde ?</dt>
+          <dd>Oui, mais des notes et surlignages supprimés après sa création peuvent réapparaître. La page vous en avertit.</dd>
+          <dt>Les listes de lecture sont-elles incluses ?</dt>
+          <dd>Oui, les listes de lecture portant le même nom sont fusionnées, y compris vos propres images et vidéos. Celles des très anciennes sauvegardes (format 8) ne peuvent pas être fusionnées.</dd>
+          <dt>Est-ce un outil officiel ?</dt>
+          <dd>Non. MergeMyNotes n’est pas officiel et n’est pas affilié à l’éditeur de l’application d’étude.</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section id="de" lang="de">
+        <h1>So führst du deine Notizen zusammen</h1>
+        <p>Jedes Gerät hat seine eigenen Notizen und Markierungen. Mit MergeMyNotes führst du sie in einer Sicherung zusammen und stellst diese auf jedem Gerät wieder her, damit alle alles haben. Beim ersten Mal dauert es etwa zehn Minuten.</p>
+
+        <h2>1. Auf jedem Gerät eine Sicherung erstellen</h2>
+        <p>Öffne die Studien-App, gehe zu <b>Einstellungen</b> und suche <b>Sicherung</b>. Wähle <b>Sicherung erstellen</b>. Die genauen Bezeichnungen können je nach Version und Gerät etwas abweichen.</p>
+        <ul>
+          <li><b>iPhone und iPad (auch Mac):</b> Das Teilen-Menü öffnet sich. Wähle „In Dateien sichern“ und speichere in iCloud Drive, damit du die Datei von deinen anderen Geräten aus erreichst.</li>
+          <li><b>Android:</b> Wähle, wo die Datei gespeichert wird, zum Beispiel Google Drive oder Downloads.</li>
+          <li><b>Windows:</b> Wähle einen Ordner, zum Beispiel in OneDrive.</li>
+        </ul>
+
+        <h2>2. Die Dateien auf einem Gerät sammeln</h2>
+        <p>Lege alle Sicherungsdateien (sie enden auf <code>.jwlibrary</code>) auf das Gerät, auf dem du zusammenführst. Am einfachsten geht das mit einem gemeinsamen Cloud-Ordner wie iCloud Drive, Google Drive oder OneDrive. AirDrop oder eine E-Mail an dich selbst geht auch.</p>
+
+        <h2>3. Zusammenführen</h2>
+        <ol>
+          <li>Öffne <a href="./">mergemynotes.app</a> und wähle alle Sicherungen aus.</li>
+          <li>Setze das Gerät, dem du am meisten vertraust, nach oben. Haben zwei Geräte dieselbe Stelle unterschiedlich markiert, wird das oberste verwendet. Notizen gehen nie verloren.</li>
+          <li>Wenn du schon einmal zusammengeführt hast, wähle in Schritt 2 die vorherige zusammengeführte Datei, damit Löschungen übernommen werden.</li>
+          <li>Tippe auf <b>Zusammenführen</b> und speichere die Datei (<b>Herunterladen</b> oder auf iPhone und iPad „In Dateien sichern“).</li>
+        </ol>
+
+        <h2>4. Auf jedem Gerät wiederherstellen</h2>
+        <ol>
+          <li>Erstelle zuerst eine aktuelle Sicherung auf dem Gerät (Schritt 1). Beim Wiederherstellen wird alles in der Studien-App ersetzt.</li>
+          <li>Gehe in der Studien-App zu <b>Einstellungen → Sicherung</b> und wähle <b>Sicherung wiederherstellen</b>. Wähle die zusammengeführte Datei.</li>
+          <li>Prüfe, ob deine Notizen und Markierungen stimmen, und mache dasselbe auf deinen anderen Geräten.</li>
+        </ol>
+        <p class="note">Auf iPhone und iPad erscheint die Studien-App nicht im Teilen-Menü. Speichere die Datei zuerst in Dateien und wähle sie dann in der Studien-App aus.</p>
+
+        <h2>5. Beim nächsten Mal</h2>
+        <p>Bewahre die zusammengeführte Datei auf. Erstelle beim nächsten Mal neue Sicherungen auf jedem Gerät und füge die zusammengeführte Datei als „vorherige Zusammenführung“ hinzu. Dann wird, was du auf einem Gerät gelöscht hast, überall gelöscht. Auf dem Gerät, auf dem du zusammenführst, wird die letzte Zusammenführung automatisch gemerkt.</p>
+
+        <h2>Fragen</h2>
+        <dl>
+          <dt>Werden meine Dateien hochgeladen?</dt>
+          <dd>Nein. Alles passiert im Browser auf deinem Gerät, und die Seite funktioniert nach dem ersten Laden auch offline.</dd>
+          <dt>Was, wenn etwas schiefgeht?</dt>
+          <dd>Stelle die aktuelle Sicherung wieder her, die du vorher erstellt hast. Dann ist alles wie vorher.</dd>
+          <dt>Kann ich eine alte Sicherung verwenden?</dt>
+          <dd>Ja, aber Notizen und Markierungen, die du danach gelöscht hast, können wieder auftauchen. Die Seite weist dich darauf hin.</dd>
+          <dt>Werden Playlists übernommen?</dt>
+          <dd>Ja, Playlists mit demselben Namen werden zusammengeführt, auch mit deinen eigenen Bildern und Videos. Playlists aus sehr alten Sicherungen (Format 8) können nicht zusammengeführt werden.</dd>
+          <dt>Ist das ein offizielles Werkzeug?</dt>
+          <dd>Nein. MergeMyNotes ist inoffiziell und nicht mit dem Herausgeber der Studien-App verbunden.</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section id="nb" lang="nb">
+        <h1>Slik slår du sammen notatene dine</h1>
+        <p>Hver enhet har sine egne notater og understrekinger. Med MergeMyNotes slår du dem sammen til én sikkerhetskopi og gjenoppretter den på alle enhetene, så alle har alt. Første gang tar det omtrent ti minutter.</p>
+
+        <h2>1. Lag en sikkerhetskopi på hver enhet</h2>
+        <p>Åpne studieappen, gå til <b>Innstillinger</b> og finn <b>Sikkerhetskopi</b>. Velg <b>Lag sikkerhetskopi</b>. Navnene kan variere litt mellom versjoner og enheter.</p>
+        <ul>
+          <li><b>iPhone og iPad (også Mac):</b> delingsmenyen åpnes. Velg «Arkiver i Filer» og lagre i iCloud Drive, så du når fila fra de andre enhetene.</li>
+          <li><b>Android:</b> velg hvor fila skal lagres, for eksempel Google Disk eller Nedlastinger.</li>
+          <li><b>Windows:</b> velg en mappe, for eksempel i OneDrive.</li>
+        </ul>
+
+        <h2>2. Samle filene på én enhet</h2>
+        <p>Legg alle sikkerhetskopiene (de slutter på <code>.jwlibrary</code>) på enheten der du skal slå dem sammen. Enklest er en felles skymappe som iCloud Drive, Google Disk eller OneDrive. AirDrop eller e-post til deg selv går også.</p>
+
+        <h2>3. Slå sammen</h2>
+        <ol>
+          <li>Åpne <a href="./">mergemynotes.app</a> og velg alle sikkerhetskopiene.</li>
+          <li>Sett enheten du stoler mest på, øverst. Har to enheter understreket det samme stedet ulikt, brukes den øverste. Notater går aldri tapt.</li>
+          <li>Har du slått sammen før, velger du forrige sammenslåtte fil i steg 2, så blir også slettinger med.</li>
+          <li>Trykk <b>Slå sammen</b> og lagre fila (<b>Last ned</b>, eller «Arkiver i Filer» på iPhone og iPad).</li>
+        </ol>
+
+        <h2>4. Gjenopprett på alle enhetene</h2>
+        <ol>
+          <li>Lag først en fersk sikkerhetskopi på enheten (steg 1). Gjenoppretting erstatter alt som ligger i studieappen.</li>
+          <li>I studieappen går du til <b>Innstillinger → Sikkerhetskopi</b> og velger <b>Gjenopprett sikkerhetskopi</b>. Velg den sammenslåtte fila.</li>
+          <li>Sjekk at notatene og understrekingene ser riktige ut, og gjør det samme på de andre enhetene.</li>
+        </ol>
+        <p class="note">På iPhone og iPad dukker ikke studieappen opp i delingsmenyen. Lagre fila i Filer først, og velg den fra studieappen i stedet.</p>
+
+        <h2>5. Neste gang</h2>
+        <p>Ta vare på den sammenslåtte fila. Neste gang lager du nye sikkerhetskopier på hver enhet og legger til den sammenslåtte fila som «forrige sammenslåing». Da blir det du har slettet på én enhet, slettet overalt. På enheten der du slår sammen, huskes den siste sammenslåingen automatisk.</p>
+
+        <h2>Spørsmål</h2>
+        <dl>
+          <dt>Blir filene mine lastet opp?</dt>
+          <dd>Nei. Alt skjer i nettleseren på enheten din, og siden virker uten nett når den først er lastet.</dd>
+          <dt>Hva om noe går galt?</dt>
+          <dd>Gjenopprett den ferske sikkerhetskopien du laget før du gjenopprettet den sammenslåtte fila. Da er alt som før.</dd>
+          <dt>Kan jeg bruke en gammel sikkerhetskopi?</dt>
+          <dd>Ja, men notater og understrekinger du har slettet etter at den ble laget, kan komme tilbake. Siden advarer deg om det.</dd>
+          <dt>Blir spillelister tatt med?</dt>
+          <dd>Ja, spillelister med samme navn slås sammen, også med dine egne bilder og videoer. Spillelister fra svært gamle sikkerhetskopier (format 8) kan ikke slås sammen.</dd>
+          <dt>Er dette et offisielt verktøy?</dt>
+          <dd>Nei. MergeMyNotes er uoffisielt og ikke tilknyttet utgiveren av studieappen.</dd>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

@@ -118,10 +118,11 @@ function reportHtml(r: MergeReport): string {
   const totals = list([
     row(t.notes, r.result.notes), row(t.marks, r.result.marks), row(t.tags, r.result.tags),
     row(t.bookmarks, r.result.bookmarks), row(t.inputs, r.result.inputs),
+    row(t.playlists, r.result.playlists), row(t.playlistItems, r.result.playlistItems),
   ]);
   const added = list([
     row(t.notes, r.added.notes), row(t.marks, r.added.marks), row(t.tags, r.added.tags),
-    row(t.bookmarks, r.added.bookmarks), row(t.inputs, r.added.inputs),
+    row(t.bookmarks, r.added.bookmarks), row(t.inputs, r.added.inputs), row(t.playlistItems, r.added.playlistItems),
   ]);
   const conflicts = list([
     row(t.trimmed, r.trimmedMarks), row(t.covered, r.coveredMarks), row(t.split, r.splitMarks),
@@ -132,6 +133,7 @@ function reportHtml(r: MergeReport): string {
   const hasBase = r.sources.some((s) => s.synced !== null);
   const deletions = hasBase ? `<h3>${t.deletions}</h3>${list([
     row(t.notes, d.notes), row(t.marks, d.marks), row(t.tags, d.tags), row(t.bookmarks, d.bookmarks), row(t.inputs, d.inputs),
+    row(t.playlistItems, d.playlistItems),
   ])}` : "";
   const warnings = r.warnings.map((w) => `<p class="warn">${esc(t.warn[w.code]?.(w.source ?? "", w.count) ?? w.code)}</p>`).join("");
   return `
@@ -189,7 +191,7 @@ function render() {
 
     <section>
       <h2>${t.step1}</h2>
-      <p class="muted">${t.step1Help}</p>
+      <p class="muted">${t.step1Help} <a href="help#${lang}">${t.helpLink} →</a></p>
       ${state.items.length > 1 ? `<p class="priority-help">${t.priorityHelp}</p>` : ""}
       <ul class="files">${items}</ul>
       <label class="drop" id="drop">
@@ -231,7 +233,7 @@ function render() {
     <footer>
       <p class="offline ${state.offline}">${t.offline[state.offline]}${state.offlineError ? ` <span class="muted">(${esc(state.offlineError)})</span>` : ""}</p>
       <p class="muted">${t.install}</p>
-      <p class="muted">${t.unofficial} · <a href="privacy#${lang}">${t.privacyLink}</a></p>
+      <p class="muted">${t.unofficial} · <a href="help#${lang}">${t.guideLink}</a> · <a href="privacy#${lang}">${t.privacyLink}</a> · <a href="https://github.com/hhhauge/mergemynotes" rel="noopener">${t.sourceLink}</a></p>
     </footer>`;
 
   // Event handlers

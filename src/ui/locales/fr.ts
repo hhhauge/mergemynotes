@@ -36,6 +36,7 @@ export const fr: Strings = {
   conflicts: "Conflits résolus",
   deletions: "Suppressions reprises depuis la dernière fois",
   notes: "Notes", marks: "Surlignages", tags: "Étiquettes", bookmarks: "Signets", inputs: "Champs remplis",
+  playlists: "Listes de lecture", playlistItems: "Éléments de listes de lecture",
   trimmed: "Surlignages raccourcis là où ils se chevauchaient",
   covered: "Surlignages entièrement couverts par un autre (la couleur de l’appareil prioritaire est utilisée)",
   split: "Surlignages coupés en deux",
@@ -57,7 +58,8 @@ export const fr: Strings = {
   ],
   warn: {
     "not-synced-with-base": (s) => `${s} ne semble pas avoir reçu le fichier fusionné précédent ; ce qui y manque n’est donc pas supprimé.`,
-    "playlists-not-merged": (s, n) => `${n ?? ""} éléments de listes de lecture de ${s} n’ont pas été repris. Pour l’instant, les listes de lecture ne viennent que d’un fichier : le fichier prioritaire, ou celui au format le plus récent.`,
+    "playlists-not-merged": (s, n) => `${n ?? ""} éléments de listes de lecture de ${s} n’ont pas été repris. Le fichier utilise un ancien format (8) dans lequel les listes de lecture sont organisées autrement.`,
+    "media-missing": (_s, n) => `${n ?? ""} images ou vidéos des listes de lecture manquaient dans la sauvegarde et n’ont pas été reprises.`,
     "bookmarks-dropped": (s, n) => `${n ?? ""} signets de ${s} n’ont pas trouvé de place (10 au maximum par publication).`,
     "old-backup": (s) => `${s} est beaucoup plus ancienne que les autres. Des notes et surlignages supprimés après sa création peuvent réapparaître.`,
   },
@@ -72,6 +74,9 @@ export const fr: Strings = {
     "unknown": "Un problème est survenu.",
   },
   privacyLink: "Confidentialité",
+  helpLink: "Mode d’emploi, étape par étape",
+  guideLink: "Guide",
+  sourceLink: "Code source",
   offline: {
     pending: "Préparation de l’utilisation hors ligne …",
     ready: "✓ Prêt à être utilisé hors ligne",

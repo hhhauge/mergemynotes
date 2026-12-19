@@ -1,5 +1,6 @@
 import type { SqlValue } from "sql.js";
 import { Db, type Row } from "./db.ts";
+import { hasModernPlaylists, loadPlaylists, type Playlists } from "./playlists.ts";
 
 /**
  * A device-independent description of the user data in one database.
@@ -57,6 +58,9 @@ export interface Snapshot {
   tagLinks: Map<string, TagLink>;
   bookmarks: Map<string, Bookmark>;
   inputs: Map<string, { loc: string; textTag: string; value: string }>;
+  /** Playlists, when the format's playlist model is supported (14 and later); otherwise null */
+  playlists: Playlists | null;
+  /** Number of playlist items in the database, in any format */
   playlistItems: number;
 }
 
@@ -159,7 +163,8 @@ export function loadSnapshot(db: Db): Snapshot {
   }
 
   const playlistItems = Number(db.value("SELECT count(*) FROM PlaylistItem") ?? 0);
-  return { locations, marks, notes, tags, tagLinks, bookmarks, inputs, playlistItems };
+  const playlists = hasModernPlaylists(db) ? loadPlaylists(db, loc) : null;
+  return { locations, marks, notes, tags, tagLinks, bookmarks, inputs, playlists, playlistItems };
 }
 
 export const sameMark = (a: Mark, b: Mark) =>

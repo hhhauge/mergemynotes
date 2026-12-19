@@ -23,8 +23,10 @@ Supported backup formats (schema versions): 8, 14 and 16. Files can be mixed: th
 newest format among the inputs, and older data is upgraded to it (missing columns are filled in or
 left empty). Other versions are rejected with a message, and no file is produced. A backup more than
 30 days older than the newest one triggers a warning, since it may bring back deleted items.
-Playlists are currently taken from one file only: the one the result is built on (the priority file,
-or the first file with the newest format).
+Playlists (format 14 and later) are merged by name. Items are recognised by their content, so an
+item on two devices is kept once, and new items are added at the end. Pictures and videos the user
+added are shared by hash; a file name that is already taken gets a new name. Playlists from format 8
+files cannot be merged (that format stores them differently), and the result warns about it.
 
 ## Development
 
@@ -47,3 +49,11 @@ npm run merge -- [--base previous.jwlibrary] out.jwlibrary primary.jwlibrary oth
 Real backups must never be committed (`*.jwlibrary` is in `.gitignore`).
 
 See [DEPLOY.md](DEPLOY.md) for how to publish the site.
+
+## Open source
+
+MergeMyNotes is open source under the [MIT licence](LICENSE), so anyone can check that backups never
+leave the device. Corrections to the translations are very welcome: each language is one file in
+`src/ui/locales/`, and the guide and privacy pages are `public/help.html` and `public/privacy.html`.
+
+MergeMyNotes is an unofficial tool and is not made by or affiliated with the publisher of the study app.

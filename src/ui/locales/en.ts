@@ -36,6 +36,7 @@ export const en: Strings = {
   conflicts: "Conflicts resolved",
   deletions: "Deletions carried over from last time",
   notes: "Notes", marks: "Highlights", tags: "Tags", bookmarks: "Bookmarks", inputs: "Filled-in fields",
+  playlists: "Playlists", playlistItems: "Playlist items",
   trimmed: "Highlights shortened where they overlapped",
   covered: "Highlights fully covered by another (the priority device's colour is used)",
   split: "Highlights split in two",
@@ -57,7 +58,8 @@ export const en: Strings = {
   ],
   warn: {
     "not-synced-with-base": (s) => `${s} does not seem to have received the previous merged file, so what is missing there is not deleted.`,
-    "playlists-not-merged": (s, n) => `${n ?? ""} playlist items from ${s} were not included. Playlists are only taken from one file for now: the priority file, or the one with the newest format.`,
+    "playlists-not-merged": (s, n) => `${n ?? ""} playlist items from ${s} were not included. The file uses an older format (8) in which playlists are built differently.`,
+    "media-missing": (_s, n) => `${n ?? ""} pictures or videos in the playlists were missing from the backup and were not included.`,
     "bookmarks-dropped": (s, n) => `${n ?? ""} bookmarks from ${s} did not fit (max 10 per publication).`,
     "old-backup": (s) => `${s} is much older than the others. Notes and highlights you deleted after it was made may come back.`,
   },
@@ -72,6 +74,9 @@ export const en: Strings = {
     "unknown": "Something went wrong.",
   },
   privacyLink: "Privacy",
+  helpLink: "How it works, step by step",
+  guideLink: "Guide",
+  sourceLink: "Source code",
   offline: {
     pending: "Getting ready for offline use …",
     ready: "✓ Ready to use offline",

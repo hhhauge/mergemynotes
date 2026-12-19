@@ -36,6 +36,7 @@ export const es: Strings = {
   conflicts: "Conflictos resueltos",
   deletions: "Borrados aplicados desde la vez anterior",
   notes: "Notas", marks: "Subrayados", tags: "Etiquetas", bookmarks: "Marcadores", inputs: "Campos rellenados",
+  playlists: "Listas de reproducción", playlistItems: "Elementos de listas de reproducción",
   trimmed: "Subrayados acortados donde se solapaban",
   covered: "Subrayados cubiertos por completo por otro (se usa el color del dispositivo con prioridad)",
   split: "Subrayados divididos en dos",
@@ -57,7 +58,8 @@ export const es: Strings = {
   ],
   warn: {
     "not-synced-with-base": (s) => `Parece que ${s} no recibió el archivo combinado anterior, así que lo que falta allí no se borra.`,
-    "playlists-not-merged": (s, n) => `No se incluyeron ${n ?? ""} elementos de listas de reproducción de ${s}. Por ahora, las listas solo se toman de un archivo: el de prioridad o el de formato más reciente.`,
+    "playlists-not-merged": (s, n) => `No se incluyeron ${n ?? ""} elementos de listas de reproducción de ${s}. El archivo usa un formato antiguo (8) en el que las listas están organizadas de otra manera.`,
+    "media-missing": (_s, n) => `Faltaban ${n ?? ""} imágenes o videos de las listas de reproducción en la copia de seguridad y no se incluyeron.`,
     "bookmarks-dropped": (s, n) => `${n ?? ""} marcadores de ${s} no cabían (máximo 10 por publicación).`,
     "old-backup": (s) => `${s} es mucho más antigua que las demás. Pueden volver notas y subrayados que borraste después de crearla.`,
   },
@@ -72,6 +74,9 @@ export const es: Strings = {
     "unknown": "Algo salió mal.",
   },
   privacyLink: "Privacidad",
+  helpLink: "Cómo se hace, paso a paso",
+  guideLink: "Guía",
+  sourceLink: "Código fuente",
   offline: {
     pending: "Preparando el uso sin conexión …",
     ready: "✓ Lista para usar sin conexión",

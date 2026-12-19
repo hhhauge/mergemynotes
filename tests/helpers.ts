@@ -13,7 +13,7 @@ export const getSql = () => (sql ??= initSqlJs());
 
 /** Create an empty database in the given format (default 16) and let `fill` insert test data. */
 export async function makeBackup(name: string, fill: (db: Database) => void,
-  opts: { schema?: SchemaVersion; modified?: string } = {}): Promise<Backup> {
+  opts: { schema?: SchemaVersion; modified?: string; files?: Record<string, Uint8Array> } = {}): Promise<Backup> {
   const v = opts.schema ?? 16;
   const SQL = await getSql();
   const db = new SQL.Database();
@@ -33,7 +33,7 @@ export async function makeBackup(name: string, fill: (db: Database) => void,
       },
     },
     db: bytes,
-    files: {},
+    files: opts.files ?? {},
   };
 }
 
@@ -68,4 +68,34 @@ export function rows(db: Database, sql: string): Record<string, unknown>[] {
   const res = db.exec(sql)[0];
   if (!res) return [];
   return res.values.map((v) => Object.fromEntries(res.columns.map((c, i) => [c, v[i]])));
+}
+
+/** A playlist (Tag of type 2). */
+export function playlist(db: Database, tagId: number, name: string) {
+  db.run("INSERT INTO Tag (TagId, Type, Name) VALUES (?,2,?)", [tagId, name]);
+}
+
+/** A media file the user added (photo, video or thumbnail). */
+export function media(db: Database, id: number, path: string, hash: string) {
+  db.run("INSERT INTO IndependentMedia (IndependentMediaId, OriginalFilename, FilePath, MimeType, Hash) VALUES (?,?,?,'image/jpeg',?)",
+    [id, `orig-${path}`, path, hash]);
+}
+
+/** A playlist item at `pos` in playlist `tag`, optionally showing a media file and a location. */
+export function playlistItem(db: Database, id: number, tag: number, pos: number, label: string,
+  opts: { media?: number; loc?: number; thumb?: string; marker?: { start: number; verse: number } } = {}) {
+  db.run("INSERT INTO PlaylistItem (PlaylistItemId, Label, Accuracy, EndAction, ThumbnailFilePath) VALUES (?,?,1,0,?)",
+    [id, label, opts.thumb ?? null]);
+  if (opts.media !== undefined) {
+    db.run("INSERT INTO PlaylistItemIndependentMediaMap (PlaylistItemId, IndependentMediaId, DurationTicks) VALUES (?,?,40000000)", [id, opts.media]);
+  }
+  if (opts.loc !== undefined) {
+    db.run("INSERT INTO PlaylistItemLocationMap (PlaylistItemId, LocationId, MajorMultimediaType, BaseDurationTicks) VALUES (?,?,2,NULL)", [id, opts.loc]);
+  }
+  if (opts.marker) {
+    db.run("INSERT INTO PlaylistItemMarker (PlaylistItemMarkerId, PlaylistItemId, Label, StartTimeTicks, DurationTicks, EndTransitionDurationTicks) VALUES (?,?,'m',?,1000,0)",
+      [id * 100, id, opts.marker.start]);
+    db.run("INSERT INTO PlaylistItemMarkerBibleVerseMap (PlaylistItemMarkerId, VerseId) VALUES (?,?)", [id * 100, opts.marker.verse]);
+  }
+  db.run("INSERT INTO TagMap (PlaylistItemId, TagId, Position) VALUES (?,?,?)", [id, tag, pos]);
 }

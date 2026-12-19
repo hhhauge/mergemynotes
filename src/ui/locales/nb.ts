@@ -35,6 +35,7 @@ export const nb = {
   conflicts: "Konflikter som ble løst",
   deletions: "Slettinger tatt med fra forrige gang",
   notes: "Notater", marks: "Understrekinger", tags: "Etiketter", bookmarks: "Bokmerker", inputs: "Utfylte felt",
+  playlists: "Spillelister", playlistItems: "Spillelisteelementer",
   trimmed: "Understrekinger kortet ned der de overlappet",
   covered: "Understrekinger helt dekket av en annen (fargen fra den prioriterte enheten brukes)",
   split: "Understrekinger delt i to",
@@ -56,7 +57,8 @@ export const nb = {
   ],
   warn: {
     "not-synced-with-base": (s: string) => `${s} ser ikke ut til å ha fått forrige sammenslåtte fil. Det som mangler der, blir derfor ikke slettet.`,
-    "playlists-not-merged": (s: string, n?: number) => `${n ?? ""} spillelisteelementer fra ${s} ble ikke tatt med. Spillelister hentes foreløpig bare fra én fil: den prioriterte, eller den med nyest format.`,
+    "playlists-not-merged": (s: string, n?: number) => `${n ?? ""} spillelisteelementer fra ${s} ble ikke tatt med. Fila har et eldre format (8) der spillelister er bygd opp annerledes.`,
+    "media-missing": (_s: string, n?: number) => `${n ?? ""} bilder eller videoer i spillelistene manglet i sikkerhetskopien og ble ikke tatt med.`,
     "bookmarks-dropped": (s: string, n?: number) => `${n ?? ""} bokmerker fra ${s} fikk ikke plass (maks 10 per publikasjon).`,
     "old-backup": (s: string) => `${s} er mye eldre enn de andre. Notater og understrekinger du har slettet etter at den ble laget, kan komme tilbake.`,
   } as Record<string, (s: string, n?: number) => string>,
@@ -71,6 +73,9 @@ export const nb = {
     "unknown": "Noe gikk galt.",
   } as Record<string, string>,
   privacyLink: "Personvern",
+  helpLink: "Slik gjør du det, steg for steg",
+  guideLink: "Veiledning",
+  sourceLink: "Kildekode",
   offline: {
     pending: "Gjør klar for bruk uten nett …",
     ready: "✓ Klar til bruk uten nett",

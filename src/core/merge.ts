@@ -5,6 +5,7 @@ import {
   LOCATION_COLUMNS, type Mark, type Note, type Snapshot, bookmarkKey, inputKey, loadSnapshot,
   locationKey, noteSignature, sameMark, sameNoteText, tagKey,
 } from "./snapshot.ts";
+import { PlaylistWriter, hasModernPlaylists, playlistItemKey } from "./playlists.ts";
 import { subtract } from "./ranges.ts";
 
 /**
@@ -33,7 +34,7 @@ const OLD_BACKUP_MS = 30 * 24 * 3600 * 1000;
 /** Largest share of the previous merged file a device may lack and still count as “synced”. */
 const SYNCED_MAX_MISSING = 0.2;
 
-export type WarningCode = "playlists-not-merged" | "not-synced-with-base" | "bookmarks-dropped" | "old-backup";
+export type WarningCode = "playlists-not-merged" | "not-synced-with-base" | "bookmarks-dropped" | "old-backup" | "media-missing";
 
 export interface SourceReport {
   fileName: string;
@@ -49,11 +50,12 @@ export interface MergeReport {
   sources: SourceReport[];
   /** Format version of the result: the newest among the inputs. Older inputs are upgraded to it. */
   schemaVersion: number;
-  result: { notes: number; marks: number; tags: number; bookmarks: number; inputs: number };
-  /** What came in from devices other than the first (primary) one. */
-  added: { notes: number; marks: number; tags: number; tagLinks: number; bookmarks: number; inputs: number };
+  result: { notes: number; marks: number; tags: number; bookmarks: number; inputs: number; playlists: number; playlistItems: number };
+  /** What came in from devices other than the first (priority) one. */
+  added: { notes: number; marks: number; tags: number; tagLinks: number; bookmarks: number; inputs: number; playlistItems: number };
   sharedMarks: number;
   sharedNotes: number;
+  sharedPlaylistItems: number;
   updatedMarks: number;
   updatedNotes: number;
   updatedInputs: number;
@@ -64,7 +66,7 @@ export interface MergeReport {
   relinkedNotes: number;
   movedBookmarks: number;
   droppedBookmarks: number;
-  deleted: { marks: number; notes: number; tags: number; tagLinks: number; bookmarks: number; inputs: number };
+  deleted: { marks: number; notes: number; tags: number; tagLinks: number; bookmarks: number; inputs: number; playlistItems: number };
   warnings: { code: WarningCode; source?: string; count?: number }[];
 }
 
@@ -141,11 +143,11 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         schemaVersion: b.manifest.userDataBackup.schemaVersion,
         notes: snaps[i].notes.size, marks: snaps[i].marks.size, synced: null,
       })),
-      result: { notes: 0, marks: 0, tags: 0, bookmarks: 0, inputs: 0 },
-      added: { notes: 0, marks: 0, tags: 0, tagLinks: 0, bookmarks: 0, inputs: 0 },
-      sharedMarks: 0, sharedNotes: 0, updatedMarks: 0, updatedNotes: 0, updatedInputs: 0, duplicateNotes: 0,
+      result: { notes: 0, marks: 0, tags: 0, bookmarks: 0, inputs: 0, playlists: 0, playlistItems: 0 },
+      added: { notes: 0, marks: 0, tags: 0, tagLinks: 0, bookmarks: 0, inputs: 0, playlistItems: 0 },
+      sharedMarks: 0, sharedNotes: 0, sharedPlaylistItems: 0, updatedMarks: 0, updatedNotes: 0, updatedInputs: 0, duplicateNotes: 0,
       trimmedMarks: 0, coveredMarks: 0, splitMarks: 0, relinkedNotes: 0, movedBookmarks: 0, droppedBookmarks: 0,
-      deleted: { marks: 0, notes: 0, tags: 0, tagLinks: 0, bookmarks: 0, inputs: 0 },
+      deleted: { marks: 0, notes: 0, tags: 0, tagLinks: 0, bookmarks: 0, inputs: 0, playlistItems: 0 },
       warnings: [],
     };
 
@@ -188,9 +190,23 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         const changedElsewhere = snaps.some((s) => s.notes.has(g) && !sameNoteText(s.notes.get(g)!, bn));
         if (!changedElsewhere) del.notes.add(g);
       }
-      for (const k of base.tags.keys()) {
+      // Playlist items are recognised by playlist name + content
+      const plKeys = (s: Snapshot) => {
+        const keys = new Set<string>();
+        for (const [name, items] of s.playlists?.lists ?? []) for (const { sig } of items) keys.add(playlistItemKey(name, sig));
+        return keys;
+      };
+      const basePl = plKeys(base);
+      const snapPl = snaps.map((s) => (s.playlists ? plKeys(s) : null));
+      const delPl = new Set<string>();
+      for (const k of basePl) {
+        if (snaps.some((s, i) => synced[i] && snapPl[i] && !snapPl[i]!.has(k))) delPl.add(k);
+      }
+      for (const [k, t] of base.tags) {
         if (!gone(k, (s) => s.tags)) continue;
-        const usedNewly = snaps.some((s) => [...s.tagLinks.entries()].some(([lk, l]) => l.tag === k && !base.tagLinks.has(lk)));
+        const usedNewly = t.type === 2
+          ? snapPl.some((keys) => [...(keys ?? [])].some((pk) => pk.startsWith(`${t.name}\u0000`) && !basePl.has(pk)))
+          : snaps.some((s) => [...s.tagLinks.entries()].some(([lk, l]) => l.tag === k && !base.tagLinks.has(lk)));
         if (!usedNewly) del.tags.add(k);
       }
       for (const [k, l] of base.tagLinks) if (gone(k, (s) => s.tagLinks) || del.tags.has(l.tag)) del.tagLinks.add(k);
@@ -208,10 +224,14 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         }
         for (const k of del.bookmarks) s.bookmarks.delete(k);
         for (const k of del.inputs) s.inputs.delete(k);
+        for (const [name, items] of s.playlists?.lists ?? []) {
+          if (del.tags.has(`2|${name}`)) s.playlists!.lists.delete(name);
+          else s.playlists!.lists.set(name, items.filter(({ sig }) => !delPl.has(playlistItemKey(name, sig))));
+        }
       }
       report.deleted = {
         marks: del.marks.size, notes: del.notes.size, tags: del.tags.size,
-        tagLinks: del.tagLinks.size, bookmarks: del.bookmarks.size, inputs: del.inputs.size,
+        tagLinks: del.tagLinks.size, bookmarks: del.bookmarks.size, inputs: del.inputs.size, playlistItems: delPl.size,
       };
     }
 
@@ -230,9 +250,14 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
     out.run("DELETE FROM UserMark");
     out.run("DELETE FROM Bookmark");
     out.run("DELETE FROM InputField");
+    // Playlists are rebuilt from all devices when the result's format supports it (14 and later).
+    // With only format 8 files, the priority file's playlists are kept as they are.
+    const playlists = hasModernPlaylists(out) ? new PlaylistWriter(out) : null;
+    const outFiles: Record<string, Uint8Array> = { ...backups[tpl].files };
+    if (playlists) for (const p of PlaylistWriter.clear(out)) delete outFiles[p];
     for (const k of del.tags) {
       const [type, ...rest] = k.split("|");
-      out.run("DELETE FROM Tag WHERE Type = ? AND Name = ? AND Type != 2 AND TagId NOT IN (SELECT TagId FROM TagMap)",
+      out.run(`DELETE FROM Tag WHERE Type = ? AND Name = ? ${playlists ? "" : "AND Type != 2"} AND TagId NOT IN (SELECT TagId FROM TagMap)`,
         [Number(type), rest.join("|")]);
     }
 
@@ -397,7 +422,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         const k = tagKey(t);
         if (!tagId.has(k)) {
           tagId.set(k, out.insert("INSERT INTO Tag (Type, Name) VALUES (?,?)", [t.type, t.name]));
-          if (!primary) report.added.tags++;
+          if (!primary && t.type !== 2) report.added.tags++;
         }
       }
       for (const l of s.tagLinks.values()) {
@@ -460,10 +485,23 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         }
       }
 
-      if (dev !== tpl && s.playlistItems > 0) {
+      // Playlists
+      if (playlists && s.playlists) {
+        const r = playlists.add(s.playlists, backups[dev].files, (name) => tagId.get(`2|${name}`), (tid) => {
+          const pos = nextPos.get(tid) ?? 0;
+          nextPos.set(tid, pos + 1);
+          return pos;
+        }, (key) => ensureLoc(key, s));
+        if (!primary) {
+          report.added.playlistItems += r.added;
+          report.sharedPlaylistItems += r.shared;
+        }
+      } else if (s.playlistItems > 0 && (playlists || dev !== tpl)) {
         report.warnings.push({ code: "playlists-not-merged", source: backups[dev].fileName, count: s.playlistItems });
       }
     });
+
+    if (playlists?.missingFiles) report.warnings.push({ code: "media-missing", count: playlists.missingFiles });
 
     // ---------- 4. Finish and verify ----------
     out.run("UPDATE LastModified SET LastModified = ?", [now.toISOString().replace(/\.\d{3}Z$/, "Z")]);
@@ -480,6 +518,8 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
       tags: Number(out.value("SELECT count(*) FROM Tag WHERE Type != 2")),
       bookmarks: Number(out.value("SELECT count(*) FROM Bookmark")),
       inputs: Number(out.value("SELECT count(*) FROM InputField")),
+      playlists: Number(out.value("SELECT count(*) FROM Tag WHERE Type = 2")),
+      playlistItems: Number(out.value("SELECT count(*) FROM PlaylistItem")),
     };
 
     out.close();
@@ -499,7 +539,7 @@ export async function mergeBackups(SQL: SqlJsStatic, backups: Backup[], opts: Me
         hash: await sha256Hex(dbBytes),
       },
     };
-    return { backup: { fileName, manifest, db: dbBytes, files: { ...backups[tpl].files } }, report };
+    return { backup: { fileName, manifest, db: dbBytes, files: playlists ? { ...outFiles, ...playlists.files } : { ...backups[tpl].files } }, report };
   } finally {
     for (const db of opened) {
       try { db.close(); db.raw.close(); } catch { /* already closed */ }

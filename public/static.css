@@ -9,3 +9,9 @@ hr { margin: 32px 0; border: none; border-top: 1px solid var(--muted); opacity: 
 .muted { color: var(--muted); font-size: 0.9rem; }
 .langs { font-size: 0.9rem; line-height: 1.8; }
 section { scroll-margin-top: 16px; }
+h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+.flow { display: block; width: 100%; height: auto; margin: 16px 0 8px; }
+.note { background: rgba(37, 99, 235, 0.08); border-radius: 10px; padding: 10px 12px; }
+code { font-size: 0.92em; }
+dt { font-weight: 600; margin-top: 14px; }
+dd { margin: 4px 0 0; }

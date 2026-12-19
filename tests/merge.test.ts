@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readBackup, sha256Hex, writeBackup } from "../src/core/archive.ts";
 import { mergeBackups, MergeError } from "../src/core/merge.ts";
 import { subtract } from "../src/core/ranges.ts";
-import { chapter, getSql, makeBackup, mark, note, open, rows } from "./helpers.ts";
+import { chapter, getSql, makeBackup, mark, media, note, open, playlist, playlistItem, rows } from "./helpers.ts";
 
 const merge = async (...args: Parameters<typeof mergeBackups> extends [unknown, ...infer R] ? R : never) =>
   mergeBackups(await getSql(), ...args);
@@ -252,5 +252,84 @@ describe("older backup formats", () => {
     const old = await makeBackup("Old", () => {}, { schema: 8, modified: "2021-09-26T18:40:55+02:00" });
     const { report } = await merge([fresh, old]);
     expect(report.warnings).toEqual([{ code: "old-backup", source: "Old.jwlibrary" }]);
+  });
+});
+
+describe("playlists", () => {
+  const bytes = (s: string) => new TextEncoder().encode(s);
+
+  it("merges playlists by name, keeps shared items once and appends new ones", async () => {
+    const a = await makeBackup("A", (db) => {
+      chapter(db, 1, 5);
+      playlist(db, 10, "Meeting");
+      media(db, 1, "photo1.jpg", "H1");
+      playlistItem(db, 1, 10, 0, "Photo", { media: 1, thumb: "photo1.jpg" });
+      playlistItem(db, 2, 10, 1, "Video", { loc: 1, marker: { start: 0, verse: 40005003 } });
+    }, { files: { "photo1.jpg": bytes("one") } });
+    const b = await makeBackup("B", (db) => {
+      chapter(db, 7, 5);
+      playlist(db, 3, "Meeting");
+      playlist(db, 4, "Family study");
+      media(db, 5, "photo1.jpg", "H2"); // same file name, different content
+      media(db, 6, "shared.jpg", "H1"); // same content as A's photo1.jpg
+      playlistItem(db, 1, 3, 0, "Video", { loc: 7, marker: { start: 0, verse: 40005003 } }); // same as A's item 2
+      playlistItem(db, 2, 3, 1, "Other photo", { media: 5 });
+      playlistItem(db, 3, 4, 0, "Photo", { media: 6, thumb: "shared.jpg" });
+    }, { files: { "photo1.jpg": bytes("two"), "shared.jpg": bytes("one") } });
+
+    const { backup, report } = await merge([a, b]);
+    const db = await open(backup);
+    const lists = rows(db, `SELECT t.Name, i.Label, m.Position FROM TagMap m JOIN Tag t USING(TagId) JOIN PlaylistItem i USING(PlaylistItemId)
+      ORDER BY t.Name, m.Position`);
+    expect(lists).toEqual([
+      { Name: "Family study", Label: "Photo", Position: 0 },
+      { Name: "Meeting", Label: "Photo", Position: 0 },
+      { Name: "Meeting", Label: "Video", Position: 1 },
+      { Name: "Meeting", Label: "Other photo", Position: 2 },
+    ]);
+    expect(report.result).toMatchObject({ playlists: 2, playlistItems: 4 });
+    expect(report.added.playlistItems).toBe(2);
+    expect(report.sharedPlaylistItems).toBe(1);
+    expect(report.warnings).toEqual([]);
+
+    // Media: H1 stored once, H2 renamed because the file name was taken
+    const files = rows(db, "SELECT FilePath, Hash FROM IndependentMedia ORDER BY Hash");
+    expect(files.map((f) => f.Hash)).toEqual(["H1", "H2"]);
+    expect(files[0].FilePath).toBe("photo1.jpg");
+    expect(files[1].FilePath).not.toBe("photo1.jpg");
+    expect(new TextDecoder().decode(backup.files["photo1.jpg"])).toBe("one");
+    expect(new TextDecoder().decode(backup.files[String(files[1].FilePath)])).toBe("two");
+    expect(Object.keys(backup.files)).not.toContain("shared.jpg");
+    // The thumbnail of B's item points to the shared file
+    expect(rows(db, "SELECT DISTINCT ThumbnailFilePath p FROM PlaylistItem WHERE ThumbnailFilePath IS NOT NULL")).toEqual([{ p: "photo1.jpg" }]);
+    // The marker and its verse came along once
+    expect(rows(db, "SELECT count(*) n FROM PlaylistItemMarkerBibleVerseMap")[0].n).toBe(1);
+    expect(rows(db, "PRAGMA foreign_key_check")).toEqual([]);
+  });
+
+  it("applies playlist deletions from the previous merge", async () => {
+    const make = (name: string, labels: string[], playlists = ["P"]) => makeBackup(name, (db) => {
+      playlists.forEach((p, i) => playlist(db, i + 1, p));
+      labels.forEach((l, i) => playlistItem(db, i + 1, 1, i, l));
+    });
+    const base = await make("Base", ["one", "two"], ["P", "Old"]);
+    const ipad = await make("iPad", ["one"]); // removed "two" and the playlist "Old"
+    const iphone = await make("iPhone", ["one", "two", "three"], ["P", "Old"]); // added "three"
+    const { backup, report } = await merge([ipad, iphone], { base });
+    const db = await open(backup);
+    expect(rows(db, "SELECT Label FROM PlaylistItem ORDER BY Label").map((r) => r.Label)).toEqual(["one", "three"]);
+    expect(rows(db, "SELECT Name FROM Tag WHERE Type = 2").map((r) => r.Name)).toEqual(["P"]);
+    expect(report.deleted.playlistItems).toBe(1);
+  });
+
+  it("warns that playlists from format 8 files cannot be merged", async () => {
+    const v16 = await makeBackup("New", (db) => { playlist(db, 1, "P"); playlistItem(db, 1, 1, 0, "x"); });
+    const v8 = await makeBackup("Old", (db) => {
+      db.run("INSERT INTO Tag (TagId, Type, Name) VALUES (1, 2, 'Old list')");
+      db.run("INSERT INTO PlaylistItem (PlaylistItemId, Label, AccuracyStatement, EndAction, PlaylistMediaId) VALUES (1, 'old', 0, 0, 1)");
+    }, { schema: 8 });
+    const { backup, report } = await merge([v16, v8]);
+    expect(report.warnings).toContainEqual({ code: "playlists-not-merged", source: "Old.jwlibrary", count: 1 });
+    expect(rows(await open(backup), "SELECT Label FROM PlaylistItem")).toEqual([{ Label: "x" }]);
   });
 });

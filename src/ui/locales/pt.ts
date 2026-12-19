@@ -36,6 +36,7 @@ export const pt: Strings = {
   conflicts: "Conflitos resolvidos",
   deletions: "Exclusões aplicadas desde a vez anterior",
   notes: "Anotações", marks: "Marcações", tags: "Etiquetas", bookmarks: "Marcadores", inputs: "Campos preenchidos",
+  playlists: "Playlists", playlistItems: "Itens de playlists",
   trimmed: "Marcações encurtadas onde se sobrepunham",
   covered: "Marcações totalmente cobertas por outra (é usada a cor do dispositivo com prioridade)",
   split: "Marcações divididas em duas",
@@ -57,7 +58,8 @@ export const pt: Strings = {
   ],
   warn: {
     "not-synced-with-base": (s) => `Parece que ${s} não recebeu o arquivo juntado anterior, por isso o que falta ali não é apagado.`,
-    "playlists-not-merged": (s, n) => `${n ?? ""} itens de playlists de ${s} não foram incluídos. Por enquanto, as playlists vêm de um só arquivo: o de prioridade ou o de formato mais recente.`,
+    "playlists-not-merged": (s, n) => `${n ?? ""} itens de playlists de ${s} não foram incluídos. O arquivo usa um formato antigo (8), em que as playlists são organizadas de outro jeito.`,
+    "media-missing": (_s, n) => `${n ?? ""} imagens ou vídeos das playlists não estavam no backup e não foram incluídos.`,
     "bookmarks-dropped": (s, n) => `${n ?? ""} marcadores de ${s} não couberam (máximo de 10 por publicação).`,
     "old-backup": (s) => `${s} é muito mais antigo que os outros. Anotações e marcações que você apagou depois que ele foi feito podem voltar.`,
   },
@@ -72,6 +74,9 @@ export const pt: Strings = {
     "unknown": "Algo deu errado.",
   },
   privacyLink: "Privacidade",
+  helpLink: "Como fazer, passo a passo",
+  guideLink: "Guia",
+  sourceLink: "Código-fonte",
   offline: {
     pending: "Preparando para uso sem internet …",
     ready: "✓ Pronto para usar sem internet",

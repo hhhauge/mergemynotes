@@ -49,4 +49,3 @@ are tied to the address, and if you move later, everyone has to install again.
 
 ## Before a wide launch
 
-- Consider open-sourcing it (e.g. MIT licence), so anyone can check that nothing is uploaded.
