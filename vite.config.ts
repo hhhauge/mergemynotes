@@ -29,7 +29,20 @@ export default defineConfig({
       filename: "sw.ts",
       registerType: "autoUpdate",
       injectRegister: false,
-      injectManifest: { globPatterns: ["**/*.{js,css,html,wasm,png,svg}"], maximumFileSizeToCacheInBytes: 5_000_000 },
+      injectManifest: {
+        globPatterns: ["**/*.{js,css,html,wasm,png,svg}"],
+        maximumFileSizeToCacheInBytes: 5_000_000,
+        // Cloudflare redirects /index.html → / and /privacy.html → /privacy. Precache the final
+        // URLs so the service worker never stores redirected responses (iOS Safari dislikes them).
+        manifestTransforms: [
+          async (entries) => ({
+            manifest: entries.map((e) =>
+              e.url === "index.html" ? { ...e, url: "./" } : e.url.endsWith(".html") ? { ...e, url: e.url.slice(0, -5) } : e,
+            ),
+            warnings: [],
+          }),
+        ],
+      },
       devOptions: { enabled: true, type: "module" },
       manifest: {
         name: "MergeMyNotes – merge study backups",

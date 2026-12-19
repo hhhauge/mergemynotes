@@ -4,12 +4,14 @@ import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 declare const self: ServiceWorkerGlobalScope;
 
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+// Ignore all query parameters (e.g. ?shared=1 after an Android share) when matching the cache,
+// so the app also opens offline.
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
-export const SHARE_CACHE = "shared-backups";
+const SHARE_CACHE = "shared-backups";
 
 // Android sharing: receive the files, put them in a local cache and open the app.
 self.addEventListener("fetch", (event) => {

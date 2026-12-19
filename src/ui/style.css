@@ -102,6 +102,9 @@ section {
 .steps li { margin-bottom: 6px; }
 footer { margin-top: 20px; text-align: center; }
 footer a { color: var(--accent); }
+.offline { font-size: 0.85rem; color: var(--muted); }
+.offline.ready { color: var(--ok); }
+.offline.error { color: var(--error); }
 .spinner {
   width: 16px; height: 16px; border-radius: 50%;
   border: 2px solid currentColor; border-right-color: transparent;

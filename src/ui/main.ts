@@ -5,7 +5,6 @@ import type { BackupInfo, WorkerRequest, WorkerResponse } from "./protocol.ts";
 import { loadLastMerge, saveLastMerge, type StoredMerge } from "./storage.ts";
 import "./style.css";
 
-registerSW({ immediate: true });
 
 // ---------- Talking to the background worker ----------
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -35,6 +34,8 @@ const state = {
   error: "",
   notice: "",
   result: undefined as { fileName: string; bytes: Uint8Array; report: MergeReport } | undefined,
+  offline: ("serviceWorker" in navigator ? "pending" : "unsupported") as "pending" | "ready" | "error" | "unsupported",
+  offlineError: "",
 };
 let keySeq = 1;
 
@@ -209,14 +210,16 @@ function render() {
         ${canShare ? `<button class="button" id="share">${t.share}</button>` : ""}
         <button class="button ${canShare ? "secondary" : ""}" id="download">${t.download}</button>
       </div>
+      <p class="muted">${t.openHint}</p>
       ${reportHtml(state.result.report)}
       <h3>${t.next}</h3>
       <ol class="steps">${t.nextSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
     </section>` : ""}
 
     <footer>
+      <p class="offline ${state.offline}">${t.offline[state.offline]}${state.offlineError ? ` <span class="muted">(${esc(state.offlineError)})</span>` : ""}</p>
       <p class="muted">${t.install}</p>
-      <p class="muted">${t.unofficial} · <a href="privacy.html">${t.privacyLink}</a></p>
+      <p class="muted">${t.unofficial} · <a href="privacy">${t.privacyLink}</a></p>
     </footer>`;
 
   // Event handlers
@@ -262,6 +265,22 @@ function render() {
 }
 
 // ---------- Startup ----------
+const markOfflineReady = () => { state.offline = "ready"; render(); };
+registerSW({
+  immediate: true,
+  onOfflineReady: markOfflineReady,
+  onRegisteredSW: (_url, reg) => {
+    if (reg?.active) markOfflineReady();
+    else reg?.installing?.addEventListener("statechange", (e) => {
+      if ((e.target as ServiceWorker).state === "activated") markOfflineReady();
+    });
+  },
+  onRegisterError: (e) => {
+    state.offline = "error";
+    state.offlineError = e instanceof Error ? e.message : String(e);
+    render();
+  },
+});
 async function loadShared() {
   if (!new URLSearchParams(location.search).has("shared") || !("caches" in window)) return;
   const cache = await caches.open("shared-backups");

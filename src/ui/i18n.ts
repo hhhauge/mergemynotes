@@ -39,6 +39,7 @@ const nb = {
   none: "Ingen",
   download: "Last ned fil",
   share: "Del / åpne i appen",
+  openHint: "Ser du ikke studieappen i delingsmenyen? Velg «Arkiver i Filer» (eller last ned filen), åpne Filer-appen, trykk på filen og del den til studieappen derfra.",
   next: "Slik gjør du nå",
   nextSteps: [
     "Pass på at du har en fersk sikkerhetskopi fra hver enhet. Gjenoppretting erstatter alt som ligger i appen.",
@@ -62,6 +63,12 @@ const nb = {
     "unknown": "Noe gikk galt.",
   } as Record<string, string>,
   privacyLink: "Personvern",
+  offline: {
+    pending: "Gjør klar for bruk uten nett …",
+    ready: "✓ Klar til bruk uten nett",
+    error: "Bruk uten nett virker ikke her",
+    unsupported: "Denne nettleseren støtter ikke bruk uten nett",
+  },
   install: "Tips: legg siden til på Hjem-skjermen, så fungerer den som en app, også uten nett.",
   sharedLoaded: (n: number) => `${n} fil(er) mottatt fra deling.`,
 };
@@ -107,6 +114,7 @@ const en: typeof nb = {
   none: "None",
   download: "Download file",
   share: "Share / open in app",
+  openHint: "Don't see the study app in the share sheet? Choose “Save to Files” (or download the file), open the Files app, tap the file and share it to the study app from there.",
   next: "What to do now",
   nextSteps: [
     "Make sure you have a fresh backup from every device. Restoring replaces everything in the app.",
@@ -130,6 +138,12 @@ const en: typeof nb = {
     "unknown": "Something went wrong.",
   },
   privacyLink: "Privacy",
+  offline: {
+    pending: "Getting ready for offline use …",
+    ready: "✓ Ready to use offline",
+    error: "Offline use does not work here",
+    unsupported: "This browser does not support offline use",
+  },
   install: "Tip: add this page to your Home Screen and it works like an app, even offline.",
   sharedLoaded: (n) => `${n} file(s) received from sharing.`,
 };
